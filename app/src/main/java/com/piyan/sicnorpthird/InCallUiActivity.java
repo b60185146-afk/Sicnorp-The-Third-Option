@@ -3,109 +3,119 @@ package com.piyan.sicnorpthird;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.app.Activity;
+import android.app.ActivityOptions;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.view.View;
-import android.view.animation.LinearInterpolator;
-import android.widget.Button;
-import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
+import java.lang.ref.WeakReference;
 
 public class InCallUiActivity extends Activity {
 
-    private static final int NOTIF_ID = 1001;
+    private static WeakReference<InCallUiActivity> open = new WeakReference<>(null);
+
+    static void close() {
+        InCallUiActivity a = open.get();
+        if (a != null) a.finish();
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        open = new WeakReference<>(this);
         setContentView(R.layout.activity_incall_ui);
+        getWindow().setNavigationBarColor(Color.parseColor("#05080E"));
 
-        String caller = getIntent().getStringExtra("caller");
-        String number = getIntent().getStringExtra("number");
+        glow(R.id.glowRed, "#FF0000");
+        glow(R.id.glowGreen, "#00E676");
+        glow(R.id.glowPurple, "#4B00FF");
 
-        TextView tvCaller = findViewById(R.id.tvCaller);
-        TextView tvNumber = findViewById(R.id.tvNumber);
+        findViewById(R.id.btnReddet).setOnClickListener(v -> run("decline"));
+        findViewById(R.id.btnKabul).setOnClickListener(v -> run("answer"));
+        findViewById(R.id.btnSicnorp).setOnClickListener(v -> run("sicnorp"));
 
-        if (caller != null) tvCaller.setText(caller);
-        if (number != null) tvNumber.setText(number);
-
-        ImageView glowRed = findViewById(R.id.glowRed);
-        ImageView glowGreen = findViewById(R.id.glowGreen);
-        ImageView glowPurple = findViewById(R.id.glowPurple);
-
-        applyBlurGlow(glowRed, Color.parseColor("#F01414"));
-        applyBlurGlow(glowGreen, Color.parseColor("#22D45A"));
-        applyBlurGlow(glowPurple, Color.parseColor("#5B2BE0"));
-
-        pulse(glowRed);
-        pulse(glowGreen);
-        pulse(glowPurple);
-
-        Button btnReddet = findViewById(R.id.btnReddet);
-        Button btnKabul = findViewById(R.id.btnKabul);
-        Button btnSicnorp = findViewById(R.id.btnSicnorp);
-
-        btnReddet.setOnClickListener(v -> {
-            NotificationManager nm = getSystemService(NotificationManager.class);
-            nm.cancel(NOTIF_ID);
-            finish();
-        });
-
-        btnKabul.setOnClickListener(v -> {
-            Intent wa = getPackageManager().getLaunchIntentForPackage("com.whatsapp");
-            if (wa != null) {
-                wa.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(wa);
-            }
-            finish();
-        });
-
-        btnSicnorp.setOnClickListener(v -> {
-            int delayMin = getSharedPreferences("sicnorp_prefs", MODE_PRIVATE)
-                    .getInt("delay_minutes", 5);
-
-            NotificationManager nm = getSystemService(NotificationManager.class);
-            nm.cancel(NOTIF_ID);
-
-            Toast.makeText(this, delayMin + " dakika sonra tekrar sorulacak",
-                    Toast.LENGTH_SHORT).show();
-
-            new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                Intent again = new Intent(this, InCallUiActivity.class);
-                again.putExtra("caller", caller);
-                again.putExtra("number", number);
-                again.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(again);
-            }, delayMin * 60_000L);
-
-            finish();
-        });
+        handle(getIntent());
     }
 
-    private void applyBlurGlow(ImageView view, int color) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            if (view.getDrawable() != null) {
-                view.getDrawable().setColorFilter(color,
-                        android.graphics.PorterDuff.Mode.SRC_IN);
-                view.setRenderEffect(
-                        android.graphics.RenderEffect.createBlurEffect(
-                                40f, 40f, android.graphics.Shader.TileMode.CLAMP));
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handle(intent);
+    }
+
+    private void handle(Intent intent) {
+        if (SicnorpNotificationListener.callKey == null) {
+            finish();
+            return;
+        }
+        ((TextView) findViewById(R.id.tvCaller)).setText(SicnorpNotificationListener.caller);
+        ((TextView) findViewById(R.id.tvNumber)).setText(SicnorpNotificationListener.info);
+        ((TextView) findViewById(R.id.tvApp))
+                .setText("By: " + SicnorpNotificationListener.appName);
+
+        String command = intent.getStringExtra("command");
+        if (command != null && !command.equals("show")) run(command);
+    }
+
+    private void run(String command) {
+        if (command.equals("answer")) {
+            send(SicnorpNotificationListener.answerIntent);
+        } else {
+            send(SicnorpNotificationListener.declineIntent);
+            if (command.equals("sicnorp")) {
+                Toast.makeText(this, "Arama kapatıldı. Geri arama 2. aşamada eklenecek.",
+                        Toast.LENGTH_LONG).show();
             }
+        }
+        getSystemService(NotificationManager.class)
+                .cancel(SicnorpNotificationListener.NOTIF_ID);
+        finish();
+    }
+
+    // Asıl uygulamanın Cevapla / Reddet düğmesine basar
+    private void send(PendingIntent pi) {
+        if (pi == null) {
+            Toast.makeText(this, "Bu işlem yapılamadı, aramayı "
+                    + SicnorpNotificationListener.appName + " üzerinden yönet",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+        try {
+            Bundle options = null;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                options = ActivityOptions.makeBasic()
+                        .setPendingIntentBackgroundActivityStartMode(
+                                ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+                        .toBundle();
+            }
+            pi.send(this, 0, null, null, null, null, options);
+        } catch (PendingIntent.CanceledException e) {
+            Toast.makeText(this, "Arama artık aktif değil", Toast.LENGTH_SHORT).show();
         }
     }
 
-    private void pulse(View view) {
+    private void glow(int id, String hex) {
+        View view = findViewById(id);
+        int color = Color.parseColor(hex);
+        int clear = color & 0x00FFFFFF;
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.OVAL);
+        g.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+        g.setColors(new int[]{color, color, clear});
+        g.setGradientRadius(64 * getResources().getDisplayMetrics().density);
+        view.setBackground(g);
+
         ObjectAnimator anim = ObjectAnimator.ofFloat(view, "alpha", 0.45f, 1f);
         anim.setDuration(1600);
         anim.setRepeatMode(ValueAnimator.REVERSE);
         anim.setRepeatCount(ValueAnimator.INFINITE);
-        anim.setInterpolator(new LinearInterpolator());
         anim.start();
     }
 }
