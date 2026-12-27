@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.piyan.sicnorpthird">
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 
     <application
+        android:allowBackup="true"
         android:label="Sicnorp;The Third Button"
         android:icon="@mipmap/ic_launcher"
         android:theme="@style/Theme.Sicnorp">
@@ -21,11 +24,10 @@
             android:name=".InCallUiActivity"
             android:exported="false"
             android:showOnLockScreen="true"
-            android:turnScreenOn="true"
-            android:launchMode="singleTop" />
+            android:turnScreenOn="true" />
 
         <service
-            android:name=".SicnorpNotificationService"
+            android:name=".SicnorpNotificationListener"
             android:exported="true"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
@@ -34,4 +36,5 @@
         </service>
 
     </application>
+
 </manifest>
