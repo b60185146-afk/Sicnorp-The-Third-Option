@@ -1,5 +1,5 @@
 raw_contact=1
 open alarms: 1
 open: PRESSED decline CALLBACK content://com.android.contacts/data/2 
-locked alarms: 3
-locked: PRESSED decline 
+locked alarms: 2
+locked: PRESSED decline CALLBACK content://com.android.contacts/data/2 
