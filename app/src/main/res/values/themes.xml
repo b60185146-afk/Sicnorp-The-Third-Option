@@ -4,4 +4,30 @@
         <item name="android:statusBarColor">#0B141A</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
+
+    <style name="SicnorpButton">
+        <item name="android:layout_height">47dp</item>
+        <item name="android:background">@drawable/btn_sicnorp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">7dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textSize">20dp</item>
+        <item name="android:textScaleX">0.85</item>
+        <item name="android:fontFamily">serif</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="SicnorpOption">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textSize">20dp</item>
+        <item name="android:fontFamily">serif</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
 </resources>
