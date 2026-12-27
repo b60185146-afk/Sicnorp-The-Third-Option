@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="180dp"
+    android:height="180dp"
+    android:viewportWidth="180"
+    android:viewportHeight="180">
+
+    <!-- Arka plan -->
+    <path
+        android:fillColor="#2A2A2A"
+        android:pathData="M90,0 a90,90 0 1,0 0,180 a90,90 0 1,0 0,-180" />
+
+    <!-- Kafa -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M90,48 m-24,0 a24,24 0 1,0 48,0 a24,24 0 1,0 -48,0" />
+
+    <!-- Gövde (kafadan ayrık) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M42,148 C42,112 62,96 90,96 C118,96 138,112 138,148 L138,152 L42,152 Z" />
+
+</vector>
