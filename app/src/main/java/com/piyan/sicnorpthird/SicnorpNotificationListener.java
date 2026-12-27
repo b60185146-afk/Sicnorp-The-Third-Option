@@ -52,7 +52,7 @@ public class SicnorpNotificationListener extends NotificationListenerService {
     static void showTest(Context c) {
         callKey = "test";
         caller = "+90 5XX XXX XX XX";
-        info = "Gelen sesli arama (test)";
+        info = Dil.t(c, "Gelen sesli arama (test)", "Incoming voice call (test)");
         appName = "WhatsApp";
         photo = null;
         answerIntent = null;
@@ -215,6 +215,8 @@ public class SicnorpNotificationListener extends NotificationListenerService {
 
         RemoteViews buttons = new RemoteViews(c.getPackageName(), R.layout.notif_call);
         buttons.setTextViewText(R.id.nName, caller);
+        buttons.setTextViewText(R.id.nReddet, Dil.t(c, "REDDET", "DECLINE"));
+        buttons.setTextViewText(R.id.nCevapla, Dil.t(c, "CEVAPLA", "ANSWER"));
         buttons.setTextViewText(R.id.nInfo, info.isEmpty() ? appName : info);
         if (photo != null) buttons.setImageViewBitmap(R.id.nPhoto, photo);
         buttons.setOnClickPendingIntent(R.id.nReddet, openScreen(c, 1, "decline"));
@@ -224,7 +226,7 @@ public class SicnorpNotificationListener extends NotificationListenerService {
         Notification notification = new NotificationCompat.Builder(c, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_phone_up)
                 .setContentTitle(caller)
-                .setContentText("Sicnorp araması — dokun")
+                .setContentText(Dil.t(c, "Sicnorp araması — dokun", "Sicnorp call — tap"))
                 .setStyle(new NotificationCompat.DecoratedCustomViewStyle())
                 .setCustomHeadsUpContentView(buttons)
                 .setCustomBigContentView(buttons)
