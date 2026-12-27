@@ -1,23 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="180dp"
-    android:height="180dp"
-    android:viewportWidth="180"
-    android:viewportHeight="180">
+    android:width="130dp"
+    android:height="130dp"
+    android:viewportWidth="412"
+    android:viewportHeight="412">
 
-    <!-- Arka plan -->
+    <!-- Omuzlar -->
     <path
-        android:fillColor="#2A2A2A"
-        android:pathData="M90,0 a90,90 0 1,0 0,180 a90,90 0 1,0 0,-180" />
+        android:fillColor="#4D1BE6"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="12"
+        android:pathData="M103,373 Q143,310 206,310 Q269,310 309,373 Q263,402 206,402 Q149,402 103,373 Z" />
 
     <!-- Kafa -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M90,48 m-24,0 a24,24 0 1,0 48,0 a24,24 0 1,0 -48,0" />
+        android:fillColor="#4D1BE6"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="12"
+        android:pathData="M206,206 m-99,0 a99,99 0 1,0 198,0 a99,99 0 1,0 -198,0" />
 
-    <!-- Gövde (kafadan ayrık) -->
+    <!-- Dış halka -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M42,148 C42,112 62,96 90,96 C118,96 138,112 138,148 L138,152 L42,152 Z" />
-
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="12"
+        android:pathData="M206,206 m-199,0 a199,199 0 1,0 398,0 a199,199 0 1,0 -398,0" />
 </vector>
