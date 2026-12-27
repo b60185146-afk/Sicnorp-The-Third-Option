@@ -5,6 +5,7 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Intent;
+import android.graphics.drawable.Icon;
 import android.os.Bundle;
 import android.os.Parcelable;
 import android.service.notification.NotificationListenerService;
@@ -25,6 +26,7 @@ public class SicnorpNotificationListener extends NotificationListenerService {
     static String appName;
     static PendingIntent answerIntent;
     static PendingIntent declineIntent;
+    private static Icon photo;
 
     @Override
     public void onCreate() {
@@ -80,6 +82,7 @@ public class SicnorpNotificationListener extends NotificationListenerService {
         caller = title == null ? "Bilinmeyen" : title.toString();
         info = text == null ? "" : text.toString();
         appName = app;
+        photo = n.getLargeIcon();
         answerIntent = answer;
         declineIntent = decline;
 
@@ -125,7 +128,9 @@ public class SicnorpNotificationListener extends NotificationListenerService {
         PendingIntent open = openScreen(0, "show");
 
         RemoteViews buttons = new RemoteViews(getPackageName(), R.layout.notif_call);
-        buttons.setTextViewText(R.id.nName, caller + " · " + appName);
+        buttons.setTextViewText(R.id.nName, caller);
+        buttons.setTextViewText(R.id.nInfo, info.isEmpty() ? appName : info);
+        if (photo != null) buttons.setImageViewIcon(R.id.nPhoto, photo);
         buttons.setOnClickPendingIntent(R.id.nReddet, openScreen(1, "decline"));
         buttons.setOnClickPendingIntent(R.id.nSicnorp, openScreen(2, "sicnorp"));
         buttons.setOnClickPendingIntent(R.id.nCevapla, openScreen(3, "answer"));
