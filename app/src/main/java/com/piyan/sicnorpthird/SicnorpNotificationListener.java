@@ -1,6 +1,14 @@
 package com.piyan.sicnorpthird;
 
 import android.app.Notification;
+import java.util.Date;
+import java.text.SimpleDateFormat;
+import androidx.core.app.NotificationManagerCompat;
+import android.graphics.drawable.Drawable;
+import android.graphics.Canvas;
+import android.graphics.Bitmap;
+import android.content.SharedPreferences;
+import android.content.Context;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
@@ -26,11 +34,10 @@ public class SicnorpNotificationListener extends NotificationListenerService {
     static String appName;
     static PendingIntent answerIntent;
     static PendingIntent declineIntent;
-    private static Icon photo;
+    private static Bitmap photo;
+    static boolean connected;
 
-    @Override
-    public void onCreate() {
-        super.onCreate();
+    private static void createChannel(Context c) {
         NotificationChannel ch = new NotificationChannel(
                 CHANNEL_ID, "Sicnorp aramaları", NotificationManager.IMPORTANCE_HIGH);
         ch.setDescription("Sicnorp arama bildirimleri");
@@ -38,7 +45,63 @@ public class SicnorpNotificationListener extends NotificationListenerService {
         ch.setSound(null, null);
         ch.enableVibration(false);
         ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
-        getSystemService(NotificationManager.class).createNotificationChannel(ch);
+        c.getSystemService(NotificationManager.class).createNotificationChannel(ch);
+    }
+
+    // Uygulama içindeki "test" düğmesi için sahte arama
+    static void showTest(Context c) {
+        callKey = "test";
+        caller = "+90 5XX XXX XX XX";
+        info = "Gelen sesli arama (test)";
+        appName = "WhatsApp";
+        photo = null;
+        answerIntent = null;
+        declineIntent = null;
+        showSicnorpNotification(c);
+    }
+
+    private void record(String line) {
+        record(this, line);
+    }
+
+    private static void record(Context c, String line) {
+        SharedPreferences p = c.getSharedPreferences("sicnorp_log", MODE_PRIVATE);
+        String time = new SimpleDateFormat("HH:mm:ss", Locale.ROOT).format(new Date());
+        String all = time + " " + line + "\n\n" + p.getString("log", "");
+        if (all.length() > 3000) all = all.substring(0, 3000);
+        p.edit().putString("log", all).apply();
+    }
+
+    // Büyük veya adresle gelen fotoğraf bildirimi bozmasın diye küçük kopya
+    private Bitmap toBitmap(Icon icon) {
+        if (icon == null) return null;
+        try {
+            Drawable d = icon.loadDrawable(this);
+            if (d == null) return null;
+            Bitmap b = Bitmap.createBitmap(128, 128, Bitmap.Config.ARGB_8888);
+            d.setBounds(0, 0, 128, 128);
+            d.draw(new Canvas(b));
+            return b;
+        } catch (RuntimeException e) {
+            record("Fotoğraf okunamadı: " + e);
+            return null;
+        }
+    }
+
+    @Override
+    public void onListenerConnected() {
+        connected = true;
+        // Servis yeniden başladıysa o an çalan aramayı kaçırma
+        try {
+            for (StatusBarNotification sbn : getActiveNotifications()) onNotificationPosted(sbn);
+        } catch (RuntimeException e) {
+            record("Aktif bildirimler okunamadı: " + e);
+        }
+    }
+
+    @Override
+    public void onListenerDisconnected() {
+        connected = false;
     }
 
     @Override
@@ -47,20 +110,22 @@ public class SicnorpNotificationListener extends NotificationListenerService {
         if (app == null) return;
 
         Notification n = sbn.getNotification();
-        if (n == null || !Notification.CATEGORY_CALL.equals(n.category)) return;
+        if (n == null) return;
 
         PendingIntent answer = fromExtras(n.extras, "android.answerIntent");
         PendingIntent decline = fromExtras(n.extras, "android.declineIntent");
+        StringBuilder titles = new StringBuilder();
 
         if (n.actions != null) {
             for (Notification.Action a : n.actions) {
                 if (a.title == null || a.actionIntent == null) continue;
+                titles.append('[').append(a.title).append(']');
                 String t = a.title.toString().toLowerCase(new Locale("tr"));
                 String en = a.title.toString().toLowerCase(Locale.ROOT);
                 if (t.contains("mesaj") || en.contains("message")) continue;
                 if (answer == null && (t.contains("cevapla") || t.contains("yanıtla")
-                        || t.contains("kabul") || en.contains("answer")
-                        || en.contains("accept"))) {
+                        || t.contains("kabul")
+                        || en.contains("answer") || en.contains("accept"))) {
                     answer = a.actionIntent;
                 } else if (decline == null && (t.contains("reddet")
                         || en.contains("decline") || en.contains("reject"))) {
@@ -69,24 +134,43 @@ public class SicnorpNotificationListener extends NotificationListenerService {
             }
         }
 
-        // Cevapla düğmesi yoksa arama çalmıyor (cevaplanmış veya giden arama)
-        if (answer == null) {
+        CharSequence title = n.extras.getCharSequence(Notification.EXTRA_TITLE);
+        CharSequence text = n.extras.getCharSequence(Notification.EXTRA_TEXT);
+        String body = text == null ? "" : text.toString();
+        String lower = body.toLowerCase(new Locale("tr"));
+
+        boolean isCall = Notification.CATEGORY_CALL.equals(n.category);
+        int callType = n.extras.getInt("android.callType", 0);
+        // 1: gelen arama. Devam eden aramada cevaplama düğmesi olmaz.
+        boolean incoming = callType == 1 || answer != null
+                || (isCall && (lower.contains("gelen")
+                || body.toLowerCase(Locale.ROOT).contains("incoming")));
+
+        // Mesaj içerikleri kaydedilmez, sadece arama bildirimleri
+        if (isCall || answer != null || decline != null) {
+            record(app + " | kategori=" + n.category + " | tür=" + callType
+                    + " | düğmeler=" + titles + " | cevapla=" + (answer != null)
+                    + " | reddet=" + (decline != null) + " | gelen=" + incoming);
+        }
+
+        if (!incoming) {
             if (sbn.getKey().equals(callKey)) endCall();
             return;
         }
 
-        CharSequence title = n.extras.getCharSequence(Notification.EXTRA_TITLE);
-        CharSequence text = n.extras.getCharSequence(Notification.EXTRA_TEXT);
-
         callKey = sbn.getKey();
         caller = title == null ? "Bilinmeyen" : title.toString();
-        info = text == null ? "" : text.toString();
+        info = body;
         appName = app;
-        photo = n.getLargeIcon();
+        photo = toBitmap(n.getLargeIcon());
         answerIntent = answer;
         declineIntent = decline;
+        // Düğme yoksa Cevapla asıl uygulamanın arama ekranını açar
+        if (answerIntent == null) {
+            answerIntent = n.fullScreenIntent != null ? n.fullScreenIntent : n.contentIntent;
+        }
 
-        showSicnorpNotification();
+        showSicnorpNotification(this);
     }
 
     @Override
@@ -109,33 +193,35 @@ public class SicnorpNotificationListener extends NotificationListenerService {
 
     private String appNameOf(String pkg) {
         switch (pkg) {
-            case "com.whatsapp": return "WhatsApp";
+            case "com.whatsapp":
+            case "com.whatsapp.w4b": return "WhatsApp";
             case "org.telegram.messenger": return "Telegram";
             case "com.instagram.android": return "Instagram";
             default: return null;
         }
     }
 
-    private PendingIntent openScreen(int code, String command) {
-        Intent i = new Intent(this, InCallUiActivity.class);
+    private static PendingIntent openScreen(Context c, int code, String command) {
+        Intent i = new Intent(c, InCallUiActivity.class);
         i.putExtra("command", command);
         i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        return PendingIntent.getActivity(this, code, i,
+        return PendingIntent.getActivity(c, code, i,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    private void showSicnorpNotification() {
-        PendingIntent open = openScreen(0, "show");
+    private static void showSicnorpNotification(Context c) {
+        createChannel(c);
+        PendingIntent open = openScreen(c, 0, "show");
 
-        RemoteViews buttons = new RemoteViews(getPackageName(), R.layout.notif_call);
+        RemoteViews buttons = new RemoteViews(c.getPackageName(), R.layout.notif_call);
         buttons.setTextViewText(R.id.nName, caller);
         buttons.setTextViewText(R.id.nInfo, info.isEmpty() ? appName : info);
-        if (photo != null) buttons.setImageViewIcon(R.id.nPhoto, photo);
-        buttons.setOnClickPendingIntent(R.id.nReddet, openScreen(1, "decline"));
-        buttons.setOnClickPendingIntent(R.id.nSicnorp, openScreen(2, "sicnorp"));
-        buttons.setOnClickPendingIntent(R.id.nCevapla, openScreen(3, "answer"));
+        if (photo != null) buttons.setImageViewBitmap(R.id.nPhoto, photo);
+        buttons.setOnClickPendingIntent(R.id.nReddet, openScreen(c, 1, "decline"));
+        buttons.setOnClickPendingIntent(R.id.nSicnorp, openScreen(c, 2, "sicnorp"));
+        buttons.setOnClickPendingIntent(R.id.nCevapla, openScreen(c, 3, "answer"));
 
-        Notification notification = new NotificationCompat.Builder(this, CHANNEL_ID)
+        Notification notification = new NotificationCompat.Builder(c, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_phone_up)
                 .setContentTitle(caller)
                 .setContentText("Sicnorp araması — dokun")
@@ -152,6 +238,13 @@ public class SicnorpNotificationListener extends NotificationListenerService {
                 .setTimeoutAfter(60_000)
                 .build();
 
-        getSystemService(NotificationManager.class).notify(NOTIF_ID, notification);
+        try {
+            c.getSystemService(NotificationManager.class).notify(NOTIF_ID, notification);
+            if (!NotificationManagerCompat.from(c).areNotificationsEnabled()) {
+                record(c, "Sicnorp bildirimleri kapalı, bildirim gösterilemedi");
+            }
+        } catch (RuntimeException e) {
+            record(c, "Bildirim gösterilemedi: " + e);
+        }
     }
 }

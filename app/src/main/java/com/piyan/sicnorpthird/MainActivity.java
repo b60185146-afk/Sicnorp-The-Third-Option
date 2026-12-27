@@ -1,6 +1,9 @@
 package com.piyan.sicnorpthird;
 
 import android.Manifest;
+import androidx.core.app.NotificationManagerCompat;
+import android.service.notification.NotificationListenerService;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
@@ -41,7 +44,41 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.optOzel).setOnClickListener(v -> ozelSure());
         findViewById(R.id.btnNasil).setOnClickListener(v -> nasilKullanilir());
 
+        findViewById(R.id.tvSurum).setOnClickListener(v -> tani());
+
         yazilariGuncelle();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Yeniden kurulum veya telefonun kapatması sonrası dinleyiciyi tekrar bağla
+        if (isNotificationAccessGranted() && !SicnorpNotificationListener.connected) {
+            NotificationListenerService.requestRebind(
+                    new ComponentName(this, SicnorpNotificationListener.class));
+        }
+    }
+
+    private String evetHayir(boolean b) {
+        return b ? "EVET" : "HAYIR";
+    }
+
+    private void tani() {
+        String durum = "Bildirim erişimi: " + evetHayir(isNotificationAccessGranted())
+                + "\nDinleyici bağlı: " + evetHayir(SicnorpNotificationListener.connected)
+                + "\nBildirim gönderme: "
+                + evetHayir(NotificationManagerCompat.from(this).areNotificationsEnabled())
+                + "\nTam ekran izni: " + evetHayir(canUseFullScreenIntent())
+                + "\n\nSon arama kayıtları:\n"
+                + getSharedPreferences("sicnorp_log", MODE_PRIVATE)
+                .getString("log", "(henüz arama görülmedi)");
+        new AlertDialog.Builder(this)
+                .setTitle("Tanı")
+                .setMessage(durum)
+                .setPositiveButton("Test bildirimi",
+                        (d, w) -> SicnorpNotificationListener.showTest(this))
+                .setNegativeButton("Kapat", null)
+                .show();
     }
 
     private String metin(String tr, String en) {

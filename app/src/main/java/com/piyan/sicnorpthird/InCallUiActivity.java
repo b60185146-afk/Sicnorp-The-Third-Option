@@ -65,6 +65,14 @@ public class InCallUiActivity extends Activity {
     }
 
     private void run(String command) {
+        if ("test".equals(SicnorpNotificationListener.callKey)) {
+            Toast.makeText(this, "Test: düğme çalışıyor (" + command + ")",
+                    Toast.LENGTH_LONG).show();
+            getSystemService(NotificationManager.class)
+                    .cancel(SicnorpNotificationListener.NOTIF_ID);
+            finish();
+            return;
+        }
         if (command.equals("answer")) {
             send(SicnorpNotificationListener.answerIntent);
         } else {
