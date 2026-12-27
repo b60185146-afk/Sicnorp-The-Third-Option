@@ -3,6 +3,7 @@ package com.piyan.sicnorpthird;
 import android.Manifest;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -39,22 +40,33 @@ public class MainActivity extends AppCompatActivity {
             }
             prefs.edit().putInt("delay_minutes", sure).apply();
 
-            // Bildirim izni (Android 13+)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 ActivityCompat.requestPermissions(MainActivity.this,
                         new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_PERM);
             }
 
-            // Bildirim erişimi (NotificationListenerService)
             if (!isNotificationAccessGranted()) {
                 Toast.makeText(this,
                         "Sicnorp bildirimleri okuyabilmesi için açman gerekiyor",
                         Toast.LENGTH_LONG).show();
                 startActivity(new Intent(
                         Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
-            } else {
-                Toast.makeText(this, "İzinler tamam", Toast.LENGTH_SHORT).show();
+                return;
             }
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                    && !canUseFullScreenIntent()) {
+                Toast.makeText(this,
+                        "Tam ekran arama için izin açman gerekiyor",
+                        Toast.LENGTH_LONG).show();
+                Intent fs = new Intent(
+                        Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                        Uri.parse("package:" + getPackageName()));
+                startActivity(fs);
+                return;
+            }
+
+            Toast.makeText(this, "İzinler tamam", Toast.LENGTH_SHORT).show();
         });
     }
 
@@ -62,5 +74,13 @@ public class MainActivity extends AppCompatActivity {
         String enabled = Settings.Secure.getString(
                 getContentResolver(), "enabled_notification_listeners");
         return enabled != null && enabled.contains(getPackageName());
+    }
+
+    private boolean canUseFullScreenIntent() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            return getSystemService(android.app.NotificationManager.class)
+                    .canUseFullScreenIntent();
+        }
+        return true;
     }
 }
