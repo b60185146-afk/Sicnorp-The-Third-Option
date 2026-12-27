@@ -1,6 +1,9 @@
 package com.piyan.sicnorpthird;
 
 import android.Manifest;
+import java.util.List;
+import java.util.ArrayList;
+import android.content.pm.PackageManager;
 import androidx.core.app.NotificationManagerCompat;
 import android.service.notification.NotificationListenerService;
 import android.content.ComponentName;
@@ -82,7 +85,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private String metin(String tr, String en) {
-        return "en".equals(prefs.getString("lang", "tr")) ? en : tr;
+        return Dil.t(this, tr, en);
     }
 
     private void yaz(int id, String text) {
@@ -160,20 +163,36 @@ public class MainActivity extends AppCompatActivity {
         new AlertDialog.Builder(this)
                 .setTitle(metin("Nasıl kullanılır?", "How to use?"))
                 .setMessage(metin(
-                        "1. \"İzinleri ver\" düğmesine bas ve istenen izinleri aç.\n"
+                        "1. \"İzinleri ver\" düğmesine \"İzinler tamam\" yazana kadar bas.\n"
                                 + "2. Erteleme süresini seç.\n"
-                                + "3. WhatsApp, Telegram veya Instagram araması gelince Sicnorp devreye girer.",
-                        "1. Tap \"Grant permissions\" and allow what is asked.\n"
+                                + "3. Arama gelince Reddet, Sicnorp veya Cevapla'yı seç.\n"
+                                + "4. Sicnorp aramayı kapatır ve süre dolunca geri arar. "
+                                + "Bunun için arayan rehberinde kayıtlı olmalı (yalnızca WhatsApp).",
+                        "1. Tap \"Grant permissions\" until it says permissions are set.\n"
                                 + "2. Pick a snooze time.\n"
-                                + "3. Sicnorp steps in when a WhatsApp, Telegram or Instagram call arrives."))
+                                + "3. When a call arrives choose Decline, Sicnorp or Answer.\n"
+                                + "4. Sicnorp hangs up and calls back when the time is up. "
+                                + "The caller must be in your contacts (WhatsApp only)."))
                 .setPositiveButton(metin("Tamam", "OK"), null)
                 .show();
     }
 
     private void izinleriVer() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            ActivityCompat.requestPermissions(this,
-                    new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_PERM);
+        List<String> eksik = new ArrayList<>();
+        if (checkSelfPermission(Manifest.permission.READ_CONTACTS)
+                != PackageManager.PERMISSION_GRANTED) {
+            eksik.add(Manifest.permission.READ_CONTACTS);
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            eksik.add(Manifest.permission.POST_NOTIFICATIONS);
+        }
+        // Reddedilen izin için sistem tekrar sormaz, o yüzden bir kez isteyip devam et
+        if (!eksik.isEmpty() && !prefs.getBoolean("izin_soruldu", false)) {
+            prefs.edit().putBoolean("izin_soruldu", true).apply();
+            ActivityCompat.requestPermissions(this, eksik.toArray(new String[0]), REQ_PERM);
+            return;
         }
 
         if (!isNotificationAccessGranted()) {
@@ -188,6 +207,22 @@ public class MainActivity extends AppCompatActivity {
                     "Allow full screen calls"));
             startActivity(new Intent(
                     Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                    Uri.parse("package:" + getPackageName())));
+            return;
+        }
+
+        if (!Settings.canDrawOverlays(this)) {
+            toast(metin("Geri arama için \"Diğer uygulamaların üzerinde göster\" iznini aç",
+                    "Allow \"Display over other apps\" for call back"));
+            startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:" + getPackageName())));
+            return;
+        }
+
+        if (!eksik.isEmpty()) {
+            toast(metin("Uygulama ayarlarından rehber ve bildirim iznini aç",
+                    "Allow contacts and notifications in app settings"));
+            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                     Uri.parse("package:" + getPackageName())));
             return;
         }

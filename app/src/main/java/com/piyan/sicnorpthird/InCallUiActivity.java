@@ -66,7 +66,8 @@ public class InCallUiActivity extends Activity {
 
     private void run(String command) {
         if ("test".equals(SicnorpNotificationListener.callKey)) {
-            Toast.makeText(this, "Test: düğme çalışıyor (" + command + ")",
+            Toast.makeText(this, Dil.t(this, "Test: düğme çalışıyor", "Test: button works")
+                    + " (" + command + ")",
                     Toast.LENGTH_LONG).show();
             getSystemService(NotificationManager.class)
                     .cancel(SicnorpNotificationListener.NOTIF_ID);
@@ -78,8 +79,8 @@ public class InCallUiActivity extends Activity {
         } else {
             send(SicnorpNotificationListener.declineIntent);
             if (command.equals("sicnorp")) {
-                Toast.makeText(this, "Arama kapatıldı. Geri arama 2. aşamada eklenecek.",
-                        Toast.LENGTH_LONG).show();
+                Callback.schedule(this, SicnorpNotificationListener.appName,
+                        SicnorpNotificationListener.caller);
             }
         }
         getSystemService(NotificationManager.class)
@@ -90,8 +91,9 @@ public class InCallUiActivity extends Activity {
     // Asıl uygulamanın Cevapla / Reddet düğmesine basar
     private void send(PendingIntent pi) {
         if (pi == null) {
-            Toast.makeText(this, "Bu işlem yapılamadı, aramayı "
-                    + SicnorpNotificationListener.appName + " üzerinden yönet",
+            Toast.makeText(this, Dil.t(this, "Bu işlem yapılamadı, aramayı uygulamadan yönet: ",
+                    "That did not work, use the call app: ")
+                    + SicnorpNotificationListener.appName,
                     Toast.LENGTH_LONG).show();
             return;
         }
@@ -105,7 +107,7 @@ public class InCallUiActivity extends Activity {
             }
             pi.send(this, 0, null, null, null, null, options);
         } catch (PendingIntent.CanceledException e) {
-            Toast.makeText(this, "Arama artık aktif değil", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Dil.t(this, "Arama artık aktif değil", "The call is no longer active"), Toast.LENGTH_SHORT).show();
         }
     }
 
