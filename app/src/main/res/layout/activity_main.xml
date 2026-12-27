@@ -1,63 +1,78 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:gravity="center"
-    android:background="#FFFFFF"
-    android:padding="24dp">
+    android:background="#05080E">
 
     <ImageView
-        android:layout_width="120dp"
-        android:layout_height="120dp"
-        android:src="@drawable/ic_avatar"
-        android:layout_marginBottom="24dp" />
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:src="@drawable/bg_pattern" />
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Sicnorp;The Third Button"
-        android:textColor="#111111"
-        android:textSize="22sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="32dp" />
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
 
-    <Button
-        android:id="@+id/btnIzinler"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:background="@drawable/pill"
-        android:text="İzinleri Ver"
-        android:textColor="#FFFFFF"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="16dp" />
-
-    <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
 
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Sicnorp'un erteleme süresi(dakika)"
-            android:textColor="#111111"
-            android:textSize="16sp"
-            android:layout_marginEnd="12dp" />
+            android:id="@+id/btnDil"
+            style="@style/SicnorpButton"
+            android:layout_width="195dp"
+            android:layout_marginStart="50dp"
+            android:layout_marginTop="24dp" />
 
-        <EditText
-            android:id="@+id/etSure"
-            android:layout_width="70dp"
-            android:layout_height="wrap_content"
-            android:background="@drawable/pill_square"
-            android:inputType="number"
-            android:text="5"
-            android:textColor="#FFFFFF"
-            android:textSize="18sp"
-            android:gravity="center"
-            android:padding="10dp" />
-    </LinearLayout>
+        <TextView
+            android:id="@+id/btnIzinler"
+            style="@style/SicnorpButton"
+            android:layout_width="195dp"
+            android:layout_marginStart="47dp"
+            android:layout_marginTop="20dp" />
 
-</LinearLayout>
+        <TextView
+            android:id="@+id/btnErteleme"
+            style="@style/SicnorpButton"
+            android:layout_width="263dp"
+            android:layout_marginStart="47dp"
+            android:layout_marginTop="20dp" />
+
+        <LinearLayout
+            android:layout_width="242dp"
+            android:layout_height="45dp"
+            android:layout_marginStart="58dp"
+            android:background="#3D12C0"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/opt5"
+                style="@style/SicnorpOption"
+                android:text="5dk" />
+            <TextView
+                android:id="@+id/opt10"
+                style="@style/SicnorpOption"
+                android:text="10dk" />
+            <TextView
+                android:id="@+id/opt15"
+                style="@style/SicnorpOption"
+                android:text="15dk" />
+            <TextView
+                android:id="@+id/optOzel"
+                style="@style/SicnorpOption"
+                android:text="özel" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/btnNasil"
+            style="@style/SicnorpButton"
+            android:layout_width="195dp"
+            android:layout_marginStart="47dp"
+            android:layout_marginTop="18dp" />
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>
