@@ -3,6 +3,13 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <application android:label="FakeWA">
         <activity android:name=".Main" android:exported="true" />
+        <activity android:name=".Voip" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="vnd.android.cursor.item/vnd.com.whatsapp.voip.call" />
+            </intent-filter>
+        </activity>
         <receiver android:name=".R2" android:exported="false" />
     </application>
 </manifest>
