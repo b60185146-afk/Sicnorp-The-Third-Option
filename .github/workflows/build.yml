@@ -31,10 +31,10 @@ jobs:
           AAPT=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)aapt2
           unzip -l $APK | grep bg_pattern
           $AAPT dump resources $APK | grep 'id/btnDil'
-          cp $APK sicnorp-v2.1.apk
+          cp $APK sicnorp-v2.2.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: sicnorp-v2.1
-          path: sicnorp-v2.1.apk
+          name: sicnorp-v2.2
+          path: sicnorp-v2.2.apk
