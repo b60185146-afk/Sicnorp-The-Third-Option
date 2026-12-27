@@ -19,7 +19,7 @@
         android:text="Sicnorp;The Third Button"
         android:textColor="#111111"
         android:textSize="22sp"
-        android:textStyle="bold"
+        android:fontFamily="@font/made_avenue"
         android:layout_marginBottom="32dp" />
 
     <Button
