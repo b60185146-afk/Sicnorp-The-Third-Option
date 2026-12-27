@@ -101,9 +101,10 @@ public class MainActivity extends AppCompatActivity {
         yaz(R.id.btnIzinler, metin("İzinleri ver", "Grant permissions"));
         yaz(R.id.btnErteleme, metin("Sicnorp erteleme süresi (dk)", "Sicnorp snooze time (min)"));
         yaz(R.id.btnNasil, metin("nasıl kullanılır?", "how to use?"));
-        yaz(R.id.opt5, metin("5dk", "5min"));
-        yaz(R.id.opt10, metin("10dk", "10min"));
-        yaz(R.id.opt15, metin("15dk", "15min"));
+        yaz(R.id.opt5, metin("5dk", "5m"));
+        yaz(R.id.opt10, metin("10dk", "10m"));
+        yaz(R.id.opt15, metin("15dk", "15m"));
+        yaz(R.id.tvSurum, metin("sürüm 3.0 · tanı ve test", "version 3.0 · check and test"));
         seciliyiGoster();
     }
 
@@ -115,7 +116,7 @@ public class MainActivity extends AppCompatActivity {
         isaretle(R.id.opt10, sure == 10);
         isaretle(R.id.opt15, sure == 15);
         isaretle(R.id.optOzel, ozel);
-        yaz(R.id.optOzel, ozel ? sure + metin("dk", "min") : metin("özel", "custom"));
+        yaz(R.id.optOzel, ozel ? sure + metin("dk", "m") : metin("özel", "custom"));
     }
 
     private void isaretle(int id, boolean secili) {

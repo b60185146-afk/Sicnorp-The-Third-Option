@@ -19,6 +19,7 @@ adb shell "run-as $S sh -c 'mkdir -p shared_prefs; echo \"<map><int name=\\\"del
 adb shell am force-stop $S; adb shell cmd notification disallow_listener $S/$S.SicnorpNotificationListener; adb shell cmd notification allow_listener $S/$S.SicnorpNotificationListener
 adb shell am start -W -n $S/.MainActivity; sleep 6; shot 01_main_en
 for round in open locked; do
+  adb shell am force-stop com.whatsapp
   adb logcat -c
   adb shell input keyevent KEYCODE_HOME; sleep 2
   adb shell am start -n com.whatsapp/.Main --es mode callstyle; sleep 4; shot 02_${round}_notif
