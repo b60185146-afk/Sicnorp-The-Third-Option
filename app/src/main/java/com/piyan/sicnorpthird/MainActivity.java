@@ -104,7 +104,7 @@ public class MainActivity extends AppCompatActivity {
         yaz(R.id.opt5, metin("5dk", "5m"));
         yaz(R.id.opt10, metin("10dk", "10m"));
         yaz(R.id.opt15, metin("15dk", "15m"));
-        yaz(R.id.tvSurum, metin("sürüm 3.0 · tanı ve test", "version 3.0 · check and test"));
+        yaz(R.id.tvSurum, metin("sürüm 3.1 · tanı ve test", "version 3.1 · check and test"));
         seciliyiGoster();
     }
 

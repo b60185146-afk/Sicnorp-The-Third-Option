@@ -12,6 +12,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.lang.ref.WeakReference;
@@ -59,6 +60,18 @@ public class InCallUiActivity extends Activity {
         ((TextView) findViewById(R.id.tvNumber)).setText(SicnorpNotificationListener.info);
         ((TextView) findViewById(R.id.tvApp))
                 .setText("By: " + SicnorpNotificationListener.appName);
+
+        ImageView avatar = findViewById(R.id.ivPhoto);
+        if (SicnorpNotificationListener.photo != null) {
+            int ring = Math.round(4 * getResources().getDisplayMetrics().density);
+            avatar.setPadding(ring, ring, ring, ring);
+            avatar.setBackgroundResource(R.drawable.avatar_ring);
+            avatar.setImageBitmap(SicnorpNotificationListener.photo);
+        } else {
+            avatar.setPadding(0, 0, 0, 0);
+            avatar.setBackground(null);
+            avatar.setImageResource(R.drawable.ic_avatar);
+        }
 
         String command = intent.getStringExtra("command");
         if (command != null && !command.equals("show")) run(command);

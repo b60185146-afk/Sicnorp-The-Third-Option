@@ -24,6 +24,7 @@
             android:paddingBottom="24dp">
 
             <ImageView
+                android:id="@+id/ivPhoto"
                 android:layout_width="130dp"
                 android:layout_height="130dp"
                 android:src="@drawable/ic_avatar" />

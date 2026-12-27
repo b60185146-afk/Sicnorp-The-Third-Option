@@ -6,6 +6,9 @@ import java.text.SimpleDateFormat;
 import androidx.core.app.NotificationManagerCompat;
 import android.graphics.drawable.Drawable;
 import android.graphics.Canvas;
+import android.graphics.Shader;
+import android.graphics.Paint;
+import android.graphics.BitmapShader;
 import android.graphics.Bitmap;
 import android.content.SharedPreferences;
 import android.content.Context;
@@ -34,7 +37,7 @@ public class SicnorpNotificationListener extends NotificationListenerService {
     static String appName;
     static PendingIntent answerIntent;
     static PendingIntent declineIntent;
-    private static Bitmap photo;
+    static Bitmap photo;
     static boolean connected;
 
     private static void createChannel(Context c) {
@@ -78,10 +81,16 @@ public class SicnorpNotificationListener extends NotificationListenerService {
         try {
             Drawable d = icon.loadDrawable(this);
             if (d == null) return null;
-            Bitmap b = Bitmap.createBitmap(128, 128, Bitmap.Config.ARGB_8888);
-            d.setBounds(0, 0, 128, 128);
-            d.draw(new Canvas(b));
-            return b;
+            int size = 256;
+            Bitmap square = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+            d.setBounds(0, 0, size, size);
+            d.draw(new Canvas(square));
+            // Fotoğrafı yuvarlak kes
+            Bitmap round = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+            Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            paint.setShader(new BitmapShader(square, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+            new Canvas(round).drawCircle(size / 2f, size / 2f, size / 2f, paint);
+            return round;
         } catch (RuntimeException e) {
             record("Fotoğraf okunamadı: " + e);
             return null;
@@ -150,7 +159,8 @@ public class SicnorpNotificationListener extends NotificationListenerService {
         if (isCall || answer != null || decline != null) {
             record(app + " | kategori=" + n.category + " | tür=" + callType
                     + " | düğmeler=" + titles + " | cevapla=" + (answer != null)
-                    + " | reddet=" + (decline != null) + " | gelen=" + incoming);
+                    + " | reddet=" + (decline != null) + " | gelen=" + incoming
+                    + " | fotoğraf=" + (n.getLargeIcon() != null));
         }
 
         if (!incoming) {
