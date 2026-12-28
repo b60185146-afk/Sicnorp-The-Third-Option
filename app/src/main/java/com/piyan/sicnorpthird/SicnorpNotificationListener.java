@@ -1,4 +1,4 @@
-package com.piyan.sicnorpthird;
+ package com.piyan.sicnorpthird;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -32,14 +32,14 @@ public class SicnorpNotificationListener extends NotificationListenerService {
     private static final String CHANNEL_ID = "sicnorp_calls_v2";
     private static final int NOTIF_ID = 1001;
 
-    private static String callKey;
-    private static String caller;
-    private static String info;
-    private static String appName;
-    private static Bitmap photo;
-    private static PendingIntent answerIntent;
-    private static PendingIntent declineIntent;
-    private static boolean connected;
+    public static String callKey;
+    public static String caller;
+    public static String info;
+    public static String appName;
+    public static Bitmap photo;
+    public static PendingIntent answerIntent;
+    public static PendingIntent declineIntent;
+    public static boolean connected;
 
     // ---------- kayıt ----------
 
