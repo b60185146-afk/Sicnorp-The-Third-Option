@@ -326,13 +326,15 @@ public class SicnorpNotificationListener extends NotificationListenerService {
         String textTr = text.toLowerCase(new Locale("tr"));
         String textEn = text.toLowerCase(Locale.ROOT);
 
-        boolean categoryCall = "call".equals(n.category);
+                boolean categoryCall = "call".equals(n.category);
         int callType = extras != null ? extras.getInt("android.callType", 0) : 0;
         boolean incomingType = callType == 1;
 
-        boolean gelen = incomingType
-                || categoryCall
-                || (answer != null && (textTr.contains("gelen") || textEn.contains("incoming")));
+        boolean gelen = categoryCall && (incomingType
+                || answer != null
+                || decline != null
+                || textTr.contains("gelen")
+                || textEn.contains("incoming"));
 
         // çağrı değilse sessizce çık (sadece log)
         if (!categoryCall && answer == null && decline == null) {
