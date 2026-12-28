@@ -30,7 +30,7 @@ import java.util.Locale;
 public class SicnorpNotificationListener extends NotificationListenerService {
 
     private static final String CHANNEL_ID = "sicnorp_calls_v2";
-    private static final int NOTIF_ID = 1001;
+    public static final int NOTIF_ID = 1001;
 
     public static String callKey;
     public static String caller;
