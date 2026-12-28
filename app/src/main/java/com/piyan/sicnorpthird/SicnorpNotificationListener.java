@@ -164,7 +164,6 @@ public class SicnorpNotificationListener extends NotificationListenerService {
         Intent i = new Intent(ctx, InCallUiActivity.class);
         i.putExtra("command", command);
         i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        // FLAG_UPDATE_CURRENT | FLAG_IMMUTABLE  (201326592 = 0x0C000000)
         return PendingIntent.getActivity(ctx, requestCode, i,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
@@ -310,7 +309,7 @@ public class SicnorpNotificationListener extends NotificationListenerService {
                 String tr = a.title.toString().toLowerCase(new Locale("tr"));
                 String en = a.title.toString().toLowerCase(Locale.ROOT);
                 if (tr.contains("mesaj") || en.contains("message")) continue;
-                if (answer == null && (tr.contains("cevapla") || tr.contains("yanıtla")
+                if (answer == null && (tr.contains("cevapla")
                         || tr.contains("kabul") || en.contains("answer") || en.contains("accept"))) {
                     answer = a.actionIntent;
                 } else if (decline == null && (tr.contains("reddet") || en.contains("decline")
@@ -326,7 +325,7 @@ public class SicnorpNotificationListener extends NotificationListenerService {
         String textTr = text.toLowerCase(new Locale("tr"));
         String textEn = text.toLowerCase(Locale.ROOT);
 
-                boolean categoryCall = "call".equals(n.category);
+        boolean categoryCall = "call".equals(n.category);
         int callType = extras != null ? extras.getInt("android.callType", 0) : 0;
         boolean incomingType = callType == 1;
 
