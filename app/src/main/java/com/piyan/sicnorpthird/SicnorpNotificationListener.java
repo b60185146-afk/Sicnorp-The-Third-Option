@@ -19,6 +19,7 @@ import android.content.Intent;
 import android.graphics.drawable.Icon;
 import android.os.Bundle;
 import android.os.Parcelable;
+import android.provider.Settings;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 import android.widget.RemoteViews;
@@ -61,6 +62,7 @@ public class SicnorpNotificationListener extends NotificationListenerService {
         answerIntent = null;
         declineIntent = null;
         showSicnorpNotification(c);
+        openCallScreen(c);
     }
 
     private void record(String line) {
@@ -168,6 +170,8 @@ public class SicnorpNotificationListener extends NotificationListenerService {
             return;
         }
 
+        // Aynı aramanın güncellemelerinde ekranı tekrar açma
+        boolean newCall = !sbn.getKey().equals(callKey);
         callKey = sbn.getKey();
         caller = title == null ? "Bilinmeyen" : title.toString();
         info = body;
@@ -181,6 +185,7 @@ public class SicnorpNotificationListener extends NotificationListenerService {
         }
 
         showSicnorpNotification(this);
+        if (newCall) openCallScreen(this);
     }
 
     @Override
@@ -217,6 +222,24 @@ public class SicnorpNotificationListener extends NotificationListenerService {
         i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return PendingIntent.getActivity(c, code, i,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    // Kilit açıkken Android tam ekran bildirimi açmaz, asıl uygulamanın bildirimi de
+    // bizimkinin önüne geçebilir. "Üstte göster" izni varsa ekranı doğrudan aç.
+    private static void openCallScreen(Context c) {
+        if (!Settings.canDrawOverlays(c)) {
+            record(c, "Ekran açılamadı: \"Diğer uygulamaların üzerinde göster\" izni yok");
+            return;
+        }
+        Intent i = new Intent(c, InCallUiActivity.class);
+        i.putExtra("command", "show");
+        i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            c.startActivity(i);
+            record(c, "Arama ekranı açma isteği gönderildi");
+        } catch (RuntimeException e) {
+            record(c, "Ekran açılamadı: " + e);
+        }
     }
 
     private static void showSicnorpNotification(Context c) {

@@ -81,7 +81,7 @@
                 android:gravity="center"
                 android:id="@+id/tvSurum"
                 android:padding="12dp"
-                android:text="sürüm 3.1 · tanı ve test"
+                android:text="sürüm 3.2 · tanı ve test"
                 android:textColor="#AAAAAA"
                 android:textSize="14sp" />
         </LinearLayout>

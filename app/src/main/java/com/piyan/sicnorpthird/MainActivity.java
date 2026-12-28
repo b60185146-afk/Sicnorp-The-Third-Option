@@ -72,6 +72,7 @@ public class MainActivity extends AppCompatActivity {
                 + "\nBildirim gönderme: "
                 + evetHayir(NotificationManagerCompat.from(this).areNotificationsEnabled())
                 + "\nTam ekran izni: " + evetHayir(canUseFullScreenIntent())
+                + "\nÜstte gösterme izni: " + evetHayir(Settings.canDrawOverlays(this))
                 + "\n\nSon arama kayıtları:\n"
                 + getSharedPreferences("sicnorp_log", MODE_PRIVATE)
                 .getString("log", "(henüz arama görülmedi)");
@@ -104,7 +105,7 @@ public class MainActivity extends AppCompatActivity {
         yaz(R.id.opt5, metin("5dk", "5m"));
         yaz(R.id.opt10, metin("10dk", "10m"));
         yaz(R.id.opt15, metin("15dk", "15m"));
-        yaz(R.id.tvSurum, metin("sürüm 3.1 · tanı ve test", "version 3.1 · check and test"));
+        yaz(R.id.tvSurum, metin("sürüm 3.2 · tanı ve test", "version 3.2 · check and test"));
         seciliyiGoster();
     }
 
@@ -213,8 +214,8 @@ public class MainActivity extends AppCompatActivity {
         }
 
         if (!Settings.canDrawOverlays(this)) {
-            toast(metin("Geri arama için \"Diğer uygulamaların üzerinde göster\" iznini aç",
-                    "Allow \"Display over other apps\" for call back"));
+            toast(metin("Arama ekranı ve geri arama için \"Diğer uygulamaların üzerinde göster\" iznini aç",
+                    "Allow \"Display over other apps\" for the call screen and call back"));
             startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                     Uri.parse("package:" + getPackageName())));
             return;
