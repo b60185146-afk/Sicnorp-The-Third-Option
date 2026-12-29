@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="incall_info">#FFAAA8B0</color>
+    <color name="incall_number">#FFBDBCC0</color>
+    <color name="incall_app">#FFBDBCC0</color>
+    <color name="incall_icon_tint">#FFB8B8B8</color>
+</resources>
