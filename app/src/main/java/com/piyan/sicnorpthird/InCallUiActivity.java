@@ -1,14 +1,11 @@
 package com.piyan.sicnorpthird;
 
-import android.animation.ObjectAnimator;
-import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.ActivityOptions;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Intent;
 import android.graphics.Color;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
@@ -31,11 +28,15 @@ public class InCallUiActivity extends Activity {
         super.onCreate(savedInstanceState);
         open = new WeakReference<>(this);
         setContentView(R.layout.activity_incall_ui);
-        getWindow().setNavigationBarColor(Color.parseColor("#05080E"));
+        // Açık renkli ekran: sistem çubuklarının simgeleri koyu olsun
+        getWindow().setStatusBarColor(Color.parseColor("#CBC5DE"));
+        getWindow().setNavigationBarColor(Color.WHITE);
+        getWindow().getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
 
-        glow(R.id.glowRed, "#FF0000");
-        glow(R.id.glowGreen, "#00E676");
-        glow(R.id.glowPurple, "#4B00FF");
+        ((TextView) findViewById(R.id.tvReddet)).setText(Dil.t(this, "Reddet", "Decline"));
+        ((TextView) findViewById(R.id.tvKabul)).setText(Dil.t(this, "Kabul et", "Accept"));
+        ((TextView) findViewById(R.id.tvSicnorp)).setText("Sicnorp");
 
         findViewById(R.id.btnReddet).setOnClickListener(v -> run("decline"));
         findViewById(R.id.btnKabul).setOnClickListener(v -> run("answer"));
@@ -70,7 +71,7 @@ public class InCallUiActivity extends Activity {
         } else {
             avatar.setPadding(0, 0, 0, 0);
             avatar.setBackground(null);
-            avatar.setImageResource(R.drawable.ic_avatar);
+            avatar.setImageResource(R.drawable.ic_avatar_line);
         }
 
         String command = intent.getStringExtra("command");
@@ -122,23 +123,5 @@ public class InCallUiActivity extends Activity {
         } catch (PendingIntent.CanceledException e) {
             Toast.makeText(this, Dil.t(this, "Arama artık aktif değil", "The call is no longer active"), Toast.LENGTH_SHORT).show();
         }
-    }
-
-    private void glow(int id, String hex) {
-        View view = findViewById(id);
-        int color = Color.parseColor(hex);
-        int clear = color & 0x00FFFFFF;
-        GradientDrawable g = new GradientDrawable();
-        g.setShape(GradientDrawable.OVAL);
-        g.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-        g.setColors(new int[]{color, color, clear});
-        g.setGradientRadius(64 * getResources().getDisplayMetrics().density);
-        view.setBackground(g);
-
-        ObjectAnimator anim = ObjectAnimator.ofFloat(view, "alpha", 0.45f, 1f);
-        anim.setDuration(1600);
-        anim.setRepeatMode(ValueAnimator.REVERSE);
-        anim.setRepeatCount(ValueAnimator.INFINITE);
-        anim.start();
     }
 }
