@@ -54,7 +54,7 @@
             <Space
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="2" />
+                android:layout_weight="4" />
 
             <LinearLayout
                 android:layout_width="140dp"
@@ -64,10 +64,10 @@
 
                 <ImageButton
                     android:id="@+id/btnReddet"
-                    android:layout_width="112dp"
-                    android:layout_height="112dp"
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
                     android:background="@drawable/circle_red"
-                    android:padding="30dp"
+                    android:padding="26dp"
                     android:tint="#B8B8B8"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_phone_down" />
@@ -96,10 +96,10 @@
 
                 <ImageButton
                     android:id="@+id/btnKabul"
-                    android:layout_width="112dp"
-                    android:layout_height="112dp"
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
                     android:background="@drawable/circle_green"
-                    android:padding="30dp"
+                    android:padding="26dp"
                     android:tint="#B8B8B8"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_phone_up" />
@@ -127,10 +127,10 @@
 
                 <ImageButton
                     android:id="@+id/btnSicnorp"
-                    android:layout_width="112dp"
-                    android:layout_height="112dp"
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
                     android:background="@drawable/circle_purple"
-                    android:padding="30dp"
+                    android:padding="26dp"
                     android:tint="#B8B8B8"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_phone_up"
