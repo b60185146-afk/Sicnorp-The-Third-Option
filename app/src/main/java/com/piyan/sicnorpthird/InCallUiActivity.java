@@ -28,11 +28,10 @@ public class InCallUiActivity extends Activity {
         super.onCreate(savedInstanceState);
         open = new WeakReference<>(this);
         setContentView(R.layout.activity_incall_ui);
-        // Açık renkli ekran: sistem çubuklarının simgeleri koyu olsun
-        getWindow().setStatusBarColor(Color.parseColor("#CBC5DE"));
-        getWindow().setNavigationBarColor(Color.WHITE);
-        getWindow().getDecorView().setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        // Koyu ekran: sistem çubukları arka planla aynı tonda, simgeler açık renk
+        getWindow().setStatusBarColor(Color.parseColor("#33303F"));
+        getWindow().setNavigationBarColor(Color.parseColor("#141414"));
+        getWindow().getDecorView().setSystemUiVisibility(0);
 
         ((TextView) findViewById(R.id.tvReddet)).setText(Dil.t(this, "Reddet", "Decline"));
         ((TextView) findViewById(R.id.tvKabul)).setText(Dil.t(this, "Kabul et", "Accept"));

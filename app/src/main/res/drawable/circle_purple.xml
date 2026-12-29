@@ -3,7 +3,7 @@
     android:color="#55FFFFFF">
     <item>
         <shape android:shape="oval">
-            <solid android:color="#322C93" />
+            <solid android:color="#2D25AE" />
         </shape>
     </item>
 </ripple>
