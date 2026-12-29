@@ -7,7 +7,7 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="vertical"
         android:gravity="center_horizontal"
         android:paddingTop="28dp"
@@ -16,40 +16,40 @@
         android:paddingEnd="20dp">
 
         <ImageView
-            android:id="@+id/ivPhoto"
+            android:id="@id/ivPhoto"
             android:layout_width="126dp"
             android:layout_height="126dp"
             android:src="@drawable/ic_avatar_line" />
 
         <TextView
-            android:id="@+id/tvNumber"
+            android:id="@id/tvNumber"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
             android:textSize="17sp"
-            android:textColor="#AAA8B0"
-            android:gravity="center"
-            android:fontFamily="serif" />
+            android:textColor="#FFAAA8B0"
+            android:fontFamily="serif"
+            android:gravity="center" />
 
         <TextView
-            android:id="@+id/tvCaller"
+            android:id="@id/tvCaller"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:textSize="36sp"
-            android:textColor="#BDBCC0"
-            android:gravity="center"
-            android:fontFamily="serif" />
+            android:textColor="#FFBDBCC0"
+            android:fontFamily="serif"
+            android:gravity="center" />
 
         <TextView
-            android:id="@+id/tvApp"
+            android:id="@id/tvApp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:textSize="18sp"
-            android:textColor="#BDBCC0"
-            android:gravity="center"
-            android:fontFamily="serif" />
+            android:textColor="#FFBDBCC0"
+            android:fontFamily="serif"
+            android:gravity="center" />
 
         <Space
             android:layout_width="match_parent"
@@ -57,92 +57,92 @@
             android:layout_weight="3" />
 
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="140dp"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:gravity="center_horizontal">
 
             <ImageButton
-                android:id="@+id/btnReddet"
+                android:id="@id/btnReddet"
                 android:layout_width="128dp"
                 android:layout_height="128dp"
                 android:padding="34dp"
                 android:background="@drawable/circle_red"
                 android:src="@drawable/ic_phone_down"
                 android:scaleType="fitCenter"
-                android:tint="#B8B8B8" />
+                android:tint="#FFB8B8B8" />
 
             <TextView
-                android:id="@+id/tvReddet"
+                android:id="@id/tvReddet"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:textSize="22sp"
-                android:textColor="#B8B7BA"
+                android:textColor="#FFB8B7BA"
                 android:fontFamily="serif" />
         </LinearLayout>
 
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:orientation="horizontal"
-            android:gravity="center_horizontal">
+            android:orientation="horizontal">
 
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_width="140dp"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:gravity="center_horizontal">
 
                 <ImageButton
-                    android:id="@+id/btnKabul"
+                    android:id="@id/btnKabul"
                     android:layout_width="128dp"
                     android:layout_height="128dp"
                     android:padding="34dp"
                     android:background="@drawable/circle_green"
                     android:src="@drawable/ic_phone_up"
                     android:scaleType="fitCenter"
-                    android:tint="#B8B8B8" />
+                    android:tint="#FFB8B8B8" />
 
                 <TextView
-                    android:id="@+id/tvKabul"
+                    android:id="@id/tvKabul"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:textSize="22sp"
-                    android:textColor="#B8B7BA"
+                    android:textColor="#FFB8B7BA"
                     android:fontFamily="serif" />
             </LinearLayout>
 
             <Space
-                android:layout_width="28dp"
-                android:layout_height="1dp" />
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
 
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_width="140dp"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:gravity="center_horizontal">
 
                 <ImageButton
-                    android:id="@+id/btnSicnorp"
+                    android:id="@id/btnSicnorp"
                     android:layout_width="128dp"
                     android:layout_height="128dp"
                     android:padding="34dp"
                     android:background="@drawable/circle_purple"
                     android:src="@drawable/ic_phone_up"
                     android:scaleType="fitCenter"
-                    android:tint="#B8B8B8"
+                    android:tint="#FFB8B8B8"
                     android:scaleX="-1" />
 
                 <TextView
-                    android:id="@+id/tvSicnorp"
+                    android:id="@id/tvSicnorp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:textSize="22sp"
-                    android:textColor="#B8B7BA"
+                    android:textColor="#FFB8B7BA"
                     android:fontFamily="serif" />
             </LinearLayout>
         </LinearLayout>
