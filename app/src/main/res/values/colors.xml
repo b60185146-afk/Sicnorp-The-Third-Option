@@ -4,4 +4,5 @@
     <color name="incall_number">#FF2A2830</color>
     <color name="incall_app">#FF4A4850</color>
     <color name="incall_icon_tint">#FFFFFFFF</color>
+    <color name="status_bar">#FFE8E4F5</color>
 </resources>
