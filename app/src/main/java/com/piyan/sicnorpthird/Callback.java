@@ -140,6 +140,8 @@ public class Callback extends BroadcastReceiver {
         if (dataId < 0) return;
         pendingPrefs(c).edit().remove(String.valueOf(dataId)).apply();
 
+        CallHistory.add(c, caller, "WhatsApp", CallHistory.CALLBACK);
+
         Intent call = new Intent(Intent.ACTION_VIEW);
         call.setDataAndType(Uri.withAppendedPath(
                 ContactsContract.Data.CONTENT_URI, String.valueOf(dataId)), VOIP);

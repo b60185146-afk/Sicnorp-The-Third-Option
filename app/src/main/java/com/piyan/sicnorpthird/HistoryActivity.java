@@ -1,15 +1,8 @@
 package com.piyan.sicnorpthird;
 
-import android.Manifest;
-import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.database.Cursor;
-import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.provider.CallLog;
-import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.text.format.DateFormat;
@@ -22,7 +15,6 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
-import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import java.util.ArrayList;
@@ -30,17 +22,14 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-/** Telefonun arama kaydı ve bekleyen Sicnorp geri aramaları. */
+/** Sicnorp'un kendi arama geçmişi ve bekleyen geri aramalar. */
 public class HistoryActivity extends AppCompatActivity {
-
-    private static final int REQ_LOG = 300;
 
     private static final class Call {
         String name;
-        String number;
-        int type;
+        String app;
+        String action;
         long date;
-        long seconds;
         int count = 1;
     }
 
@@ -48,7 +37,6 @@ public class HistoryActivity extends AppCompatActivity {
     private final List<Call> shown = new ArrayList<>();
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final CallAdapter adapter = new CallAdapter();
-    private boolean loaded;
 
     // Kalan süre her saniye güncellenir
     private final Runnable tick = new Runnable() {
@@ -67,19 +55,11 @@ public class HistoryActivity extends AppCompatActivity {
 
         ((ListView) findViewById(R.id.lvCalls)).setAdapter(adapter);
         ((ListView) findViewById(R.id.lvCalls)).setOnItemClickListener(
-                (parent, view, position, id) -> open(new Intent(Intent.ACTION_DIAL,
-                        Uri.fromParts("tel", shown.get(position).number, null))));
+                (parent, view, position, id) -> details(shown.get(position)));
         findViewById(R.id.navHome).setOnClickListener(v -> {
             finish();
             overridePendingTransition(0, 0);
         });
-        findViewById(R.id.tvBos).setOnClickListener(v -> {
-            if (!allowed()) {
-                open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        Uri.parse("package:" + getPackageName())));
-            }
-        });
-
         EditText search = findViewById(R.id.etAra);
         search.setHint(t("Ara", "Search"));
         search.addTextChangedListener(new TextWatcher() {
@@ -91,10 +71,6 @@ public class HistoryActivity extends AppCompatActivity {
         set(R.id.navHome, t("Ana sayfa", "Home"));
         set(R.id.navCalls, t("Aramalar", "Calls"));
         set(R.id.tvPending, t("Zamanda yolculukta", "In transit through time"));
-
-        if (!allowed() && savedInstanceState == null) {
-            requestPermissions(new String[]{Manifest.permission.READ_CALL_LOG}, REQ_LOG);
-        }
     }
 
     @Override
@@ -110,12 +86,6 @@ public class HistoryActivity extends AppCompatActivity {
         super.onPause();
     }
 
-    @Override
-    public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
-        super.onRequestPermissionsResult(code, permissions, results);
-        load();
-    }
-
     private String t(String tr, String en) {
         return Dil.t(this, tr, en);
     }
@@ -124,66 +94,32 @@ public class HistoryActivity extends AppCompatActivity {
         ((TextView) findViewById(id)).setText(text);
     }
 
-    private boolean allowed() {
-        return checkSelfPermission(Manifest.permission.READ_CALL_LOG)
-                == PackageManager.PERMISSION_GRANTED;
-    }
-
-    private void open(Intent intent) {
-        try {
-            startActivity(intent);
-        } catch (RuntimeException e) {
-            Toast.makeText(this, t("Bunu açacak uygulama yok", "No app can open this"),
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
-
     private void load() {
-        loaded = false;
-        if (!allowed()) {
-            all.clear();
-            loaded = true;
-            filter();
-            return;
-        }
-        new Thread(() -> {
-            List<Call> result = new ArrayList<>();
-            try (Cursor c = getContentResolver().query(CallLog.Calls.CONTENT_URI,
-                    new String[]{CallLog.Calls.CACHED_NAME, CallLog.Calls.NUMBER,
-                            CallLog.Calls.TYPE, CallLog.Calls.DATE, CallLog.Calls.DURATION},
-                    null, null, CallLog.Calls.DATE + " DESC")) {
-                Call last = null;
-                while (c != null && c.moveToNext() && result.size() < 200) {
-                    String number = c.getString(1) == null ? "" : c.getString(1);
-                    int type = c.getInt(2);
-                    // Art arda aynı kişiyle aynı tür aramalar tek satır: "Ad (2)"
-                    if (last != null && last.number.equals(number) && last.type == type) {
-                        last.count++;
-                        continue;
-                    }
-                    last = new Call();
-                    last.name = c.getString(0);
-                    last.number = number;
-                    last.type = type;
-                    last.date = c.getLong(3);
-                    last.seconds = c.getLong(4);
-                    result.add(last);
-                }
-            } catch (RuntimeException e) {
-                result.clear();
+        all.clear();
+        Call last = null;
+        for (CallHistory.Entry e : CallHistory.all(this)) {
+            // Art arda aynı kişiyle aynı işlem tek satır: "Ad (2)"
+            if (last != null && last.name.equals(e.name) && last.action.equals(e.action)) {
+                last.count++;
+                continue;
             }
-            runOnUiThread(() -> {
-                all.clear();
-                all.addAll(result);
-                loaded = true;
-                filter();
-            });
-        }).start();
+            last = new Call();
+            last.name = e.name;
+            last.app = e.app;
+            last.action = e.action;
+            last.date = e.date;
+            all.add(last);
+        }
+        filter();
     }
 
-    private String nameOf(Call c) {
-        if (c.name != null && !c.name.isEmpty()) return c.name;
-        return c.number.isEmpty() ? t("Gizli numara", "Private number") : c.number;
+    private String actionOf(Call c) {
+        switch (c.action) {
+            case "answer": return t("Cevaplandı", "Answered");
+            case "decline": return t("Reddedildi", "Declined");
+            case "sicnorp": return "Sicnorp";
+            default: return t("Geri arama", "Call back");
+        }
     }
 
     private void filter() {
@@ -191,18 +127,14 @@ public class HistoryActivity extends AppCompatActivity {
                 .trim().toLowerCase(Locale.getDefault());
         shown.clear();
         for (Call c : all) {
-            if (q.isEmpty() || nameOf(c).toLowerCase(Locale.getDefault()).contains(q)
-                    || c.number.contains(q)) {
+            if (q.isEmpty() || c.name.toLowerCase(Locale.getDefault()).contains(q)) {
                 shown.add(c);
             }
         }
         adapter.notifyDataSetChanged();
         TextView empty = findViewById(R.id.tvBos);
-        empty.setVisibility(loaded && shown.isEmpty() ? View.VISIBLE : View.GONE);
-        empty.setText(!allowed()
-                ? t("Arama geçmişi için izin gerekiyor. Ayarları açmak için dokun.",
-                        "Call history needs permission. Tap to open settings.")
-                : t("Arama yok", "No calls"));
+        empty.setVisibility(shown.isEmpty() ? View.VISIBLE : View.GONE);
+        empty.setText(t("Arama yok", "No calls"));
     }
 
     private void showPending() {
@@ -244,12 +176,10 @@ public class HistoryActivity extends AppCompatActivity {
     private void details(Call c) {
         Date d = new Date(c.date);
         new AlertDialog.Builder(this)
-                .setTitle(nameOf(c))
-                .setMessage(c.number
+                .setTitle(c.name)
+                .setMessage(actionOf(c) + " · " + c.app
                         + "\n" + DateFormat.getMediumDateFormat(this).format(d)
-                        + " " + DateFormat.getTimeFormat(this).format(d)
-                        + "\n" + t("Süre: ", "Duration: ")
-                        + DateUtils.formatElapsedTime(c.seconds))
+                        + " " + DateFormat.getTimeFormat(this).format(d))
                 .setPositiveButton(t("Tamam", "OK"), null)
                 .show();
     }
@@ -263,16 +193,19 @@ public class HistoryActivity extends AppCompatActivity {
         public View getView(int i, View row, ViewGroup parent) {
             if (row == null) row = getLayoutInflater().inflate(R.layout.row_call, parent, false);
             Call c = shown.get(i);
-            boolean missed = c.type == CallLog.Calls.MISSED_TYPE;
-            int icon = missed ? R.drawable.ic_missed
-                    : c.type == CallLog.Calls.INCOMING_TYPE ? R.drawable.ic_in
-                    : c.type == CallLog.Calls.OUTGOING_TYPE ? R.drawable.ic_out
-                    : R.drawable.ic_other;
-            ((ImageView) row.findViewById(R.id.rIcon)).setImageResource(icon);
-            TextView name = row.findViewById(R.id.rName);
-            name.setText(nameOf(c) + (c.count > 1 ? " (" + c.count + ")" : ""));
-            name.setTextColor(missed ? 0xFFD33A34 : getColor(R.color.ink));
-            ((TextView) row.findViewById(R.id.rNumber)).setText(c.number);
+            ImageView image = row.findViewById(R.id.rIcon);
+            boolean sicnorp = c.action.equals("sicnorp");
+            image.setImageResource(sicnorp ? R.drawable.ic_phone_up
+                    : c.action.equals("answer") ? R.drawable.ic_in
+                    : c.action.equals("decline") ? R.drawable.ic_missed
+                    : R.drawable.ic_out);
+            // Sicnorp satırı: mor, ters çevrilmiş ahize
+            image.setScaleX(sicnorp ? -1 : 1);
+            image.setImageTintList(sicnorp
+                    ? android.content.res.ColorStateList.valueOf(getColor(R.color.accent)) : null);
+            ((TextView) row.findViewById(R.id.rName))
+                    .setText(c.name + (c.count > 1 ? " (" + c.count + ")" : ""));
+            ((TextView) row.findViewById(R.id.rNumber)).setText(actionOf(c) + " · " + c.app);
             ((TextView) row.findViewById(R.id.rTime)).setText(timeOf(c.date));
             View info = row.findViewById(R.id.rInfo);
             info.setContentDescription(t("Bilgi", "Info"));

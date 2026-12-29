@@ -88,6 +88,8 @@ public class InCallUiActivity extends Activity {
             finish();
             return;
         }
+        CallHistory.add(this, SicnorpNotificationListener.caller,
+                SicnorpNotificationListener.appName, command);
         if (command.equals("answer")) {
             send(SicnorpNotificationListener.answerIntent);
         } else {
