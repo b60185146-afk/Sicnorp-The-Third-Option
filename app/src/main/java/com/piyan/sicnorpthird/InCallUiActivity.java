@@ -37,11 +37,31 @@ public class InCallUiActivity extends Activity {
         ((TextView) findViewById(R.id.tvKabul)).setText(Dil.t(this, "Kabul et", "Accept"));
         ((TextView) findViewById(R.id.tvSicnorp)).setText("Sicnorp");
 
-        findViewById(R.id.btnReddet).setOnClickListener(v -> run("decline"));
-        findViewById(R.id.btnKabul).setOnClickListener(v -> run("answer"));
-        findViewById(R.id.btnSicnorp).setOnClickListener(v -> run("sicnorp"));
+        findViewById(R.id.btnReddet).setOnClickListener(v -> press(v, "decline"));
+        findViewById(R.id.btnKabul).setOnClickListener(v -> press(v, "answer"));
+        findViewById(R.id.btnSicnorp).setOnClickListener(v -> press(v, "sicnorp"));
 
         handle(getIntent());
+    }
+
+    private boolean pressed;
+
+    // Tuş küçülüp geri büyür; dalga görünsün diye işlem animasyondan sonra yapılır
+    private void press(View button, String command) {
+        if (pressed) return;
+        pressed = true;
+        // Sicnorp simgesi aynalı (scaleX = -1), yönü korunur
+        float direction = Math.signum(button.getScaleX());
+        button.animate().scaleX(0.86f * direction).scaleY(0.86f).setDuration(120)
+                .withEndAction(() -> button.animate().scaleX(direction).scaleY(1f)
+                        .setDuration(180)
+                        .withEndAction(() -> {
+                            pressed = false;
+                            // Bu arada arama bittiyse hiçbir şey yapma
+                            if (!isFinishing() && SicnorpNotificationListener.callKey != null) {
+                                run(command);
+                            }
+                        }));
     }
 
     @Override
