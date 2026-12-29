@@ -69,7 +69,6 @@ public class HistoryActivity extends AppCompatActivity {
         ((ListView) findViewById(R.id.lvCalls)).setOnItemClickListener(
                 (parent, view, position, id) -> open(new Intent(Intent.ACTION_DIAL,
                         Uri.fromParts("tel", shown.get(position).number, null))));
-        findViewById(R.id.fabDial).setOnClickListener(v -> open(new Intent(Intent.ACTION_DIAL)));
         findViewById(R.id.navHome).setOnClickListener(v -> {
             finish();
             overridePendingTransition(0, 0);
@@ -275,10 +274,6 @@ public class HistoryActivity extends AppCompatActivity {
             name.setTextColor(missed ? 0xFFD33A34 : getColor(R.color.ink));
             ((TextView) row.findViewById(R.id.rNumber)).setText(c.number);
             ((TextView) row.findViewById(R.id.rTime)).setText(timeOf(c.date));
-            View message = row.findViewById(R.id.rMessage);
-            message.setContentDescription(t("Mesaj", "Message"));
-            message.setOnClickListener(v -> open(new Intent(Intent.ACTION_SENDTO,
-                    Uri.fromParts("smsto", c.number, null))));
             View info = row.findViewById(R.id.rInfo);
             info.setContentDescription(t("Bilgi", "Info"));
             info.setOnClickListener(v -> details(c));

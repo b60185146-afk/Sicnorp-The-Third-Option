@@ -94,20 +94,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:clipToPadding="false"
-                android:divider="@null"
-                android:paddingBottom="88dp" />
+                android:divider="@null" />
         </LinearLayout>
-
-        <ImageButton
-            android:id="@+id/fabDial"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:layout_gravity="bottom|end"
-            android:layout_margin="16dp"
-            android:background="@drawable/fab_bg"
-            android:elevation="6dp"
-            android:src="@drawable/ic_dialpad" />
     </FrameLayout>
 
     <LinearLayout
