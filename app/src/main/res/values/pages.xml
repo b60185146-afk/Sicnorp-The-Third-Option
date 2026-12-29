@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="page_bg">#F8F7FC</color>
+    <color name="card">#EFEDF6</color>
+    <color name="ink">#1B1A21</color>
+    <color name="muted">#66636F</color>
+    <color name="accent">#3D2FC4</color>
+    <color name="pill">#E4E2EF</color>
+    <color name="nav_bg">#EFEDF6</color>
+    <color name="line">#D6D3E0</color>
+    <bool name="light_bars">true</bool>
+</resources>

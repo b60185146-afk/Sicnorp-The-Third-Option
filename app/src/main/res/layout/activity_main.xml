@@ -1,89 +1,191 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#05080E">
-
-    <ImageView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:importantForAccessibility="no"
-        android:scaleType="centerCrop"
-        android:src="@drawable/bg_pattern" />
+    android:background="@color/page_bg"
+    android:orientation="vertical">
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingBottom="24dp">
+            android:padding="16dp">
 
-        <TextView
-            android:id="@+id/btnDil"
-            style="@style/SicnorpButton"
-            android:layout_width="195dp"
-            android:layout_marginStart="50dp"
-            android:layout_marginTop="24dp" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:background="@drawable/pill_bg"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="22dp"
+                android:paddingEnd="6dp">
 
-        <TextView
-            android:id="@+id/btnIzinler"
-            style="@style/SicnorpButton"
-            android:layout_width="195dp"
-            android:layout_marginStart="47dp"
-            android:layout_marginTop="20dp" />
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Sicnorp"
+                    android:textColor="@color/accent"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/btnErteleme"
-            style="@style/SicnorpButton"
-            android:layout_width="263dp"
-            android:layout_marginStart="47dp"
-            android:layout_marginTop="20dp" />
-
-        <LinearLayout
-            android:layout_width="242dp"
-            android:layout_height="45dp"
-            android:layout_marginStart="58dp"
-            android:background="#3D12C0"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/opt5"
-                style="@style/SicnorpOption"
-                android:text="5dk" />
-            <TextView
-                android:id="@+id/opt10"
-                style="@style/SicnorpOption"
-                android:text="10dk" />
-            <TextView
-                android:id="@+id/opt15"
-                style="@style/SicnorpOption"
-                android:text="15dk" />
-            <TextView
-                android:id="@+id/optOzel"
-                style="@style/SicnorpOption"
-                android:text="özel" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/btnNasil"
-            style="@style/SicnorpButton"
-            android:layout_width="195dp"
-            android:layout_marginStart="47dp"
-            android:layout_marginTop="18dp" />
+                <ImageButton
+                    android:id="@+id/btnTema"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_theme"
+                    android:tint="@color/accent" />
+            </LinearLayout>
 
             <TextView
+                android:id="@+id/btnDil"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
-                android:gravity="center"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/card_bg"
+                android:minHeight="60dp"
+                android:gravity="center_vertical"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:textColor="@color/ink"
+                android:textSize="17sp" />
+            <TextView
+                android:id="@+id/btnIzinler"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/card_bg"
+                android:minHeight="60dp"
+                android:gravity="center_vertical"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:textColor="@color/ink"
+                android:textSize="17sp" />
+            <TextView
+                android:id="@+id/btnErteleme"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/card_bg"
+                android:minHeight="60dp"
+                android:gravity="center_vertical"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:textColor="@color/ink"
+                android:textSize="17sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/opt5"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:layout_margin="3dp"
+                    android:background="@drawable/chip_bg"
+                    android:gravity="center"
+                    android:text="5dk"
+                    android:textColor="@color/chip_text"
+                    android:textSize="15sp" />
+                <TextView
+                    android:id="@+id/opt10"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:layout_margin="3dp"
+                    android:background="@drawable/chip_bg"
+                    android:gravity="center"
+                    android:text="10dk"
+                    android:textColor="@color/chip_text"
+                    android:textSize="15sp" />
+                <TextView
+                    android:id="@+id/opt15"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:layout_margin="3dp"
+                    android:background="@drawable/chip_bg"
+                    android:gravity="center"
+                    android:text="15dk"
+                    android:textColor="@color/chip_text"
+                    android:textSize="15sp" />
+                <TextView
+                    android:id="@+id/optOzel"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:layout_margin="3dp"
+                    android:background="@drawable/chip_bg"
+                    android:gravity="center"
+                    android:text="özel"
+                    android:textColor="@color/chip_text"
+                    android:textSize="15sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/btnNasil"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/card_bg"
+                android:minHeight="60dp"
+                android:gravity="center_vertical"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:textColor="@color/ink"
+                android:textSize="17sp" />
+
+            <TextView
                 android:id="@+id/tvSurum"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:gravity="center"
                 android:padding="12dp"
-                android:text="sürüm 3.1 · tanı ve test"
-                android:textColor="#AAAAAA"
+                android:textColor="@color/muted"
                 android:textSize="14sp" />
         </LinearLayout>
     </ScrollView>
-</FrameLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="68dp"
+        android:background="@color/nav_bg"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/navHome"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?android:attr/selectableItemBackground"
+            android:drawableTop="@drawable/ic_home"
+            android:drawableTint="@color/accent"
+            android:gravity="center"
+            android:paddingTop="10dp"
+            android:textColor="@color/accent"
+            android:textSize="12sp" />
+        <TextView
+            android:id="@+id/navCalls"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?android:attr/selectableItemBackground"
+            android:drawableTop="@drawable/ic_history"
+            android:drawableTint="@color/muted"
+            android:gravity="center"
+            android:paddingTop="10dp"
+            android:textColor="@color/muted"
+            android:textSize="12sp" />
+    </LinearLayout>
+</LinearLayout>

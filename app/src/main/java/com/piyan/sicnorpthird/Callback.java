@@ -14,6 +14,9 @@ import android.net.Uri;
 import android.provider.ContactsContract;
 import android.provider.Settings;
 import android.widget.Toast;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import androidx.core.app.NotificationCompat;
 
 /** Süre dolunca WhatsApp üzerinden geri arar. */
@@ -55,8 +58,54 @@ public class Callback extends BroadcastReceiver {
         } catch (SecurityException e) {
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
         }
+        pendingPrefs(c).edit().putString(String.valueOf(dataId), at + "|" + caller).apply();
         toast(c, minutes + Dil.t(c, " dakika sonra geri aranacak: ",
                 " min until calling back: ") + caller);
+    }
+
+    static final class Pending {
+        long dataId;
+        long at;
+        String caller;
+    }
+
+    private static android.content.SharedPreferences pendingPrefs(Context c) {
+        return c.getSharedPreferences("sicnorp_pending", Context.MODE_PRIVATE);
+    }
+
+    static List<Pending> pending(Context c) {
+        List<Pending> list = new ArrayList<>();
+        for (Map.Entry<String, ?> e : pendingPrefs(c).getAll().entrySet()) {
+            String[] parts = String.valueOf(e.getValue()).split("\\|", 2);
+            Pending p = new Pending();
+            p.dataId = Long.parseLong(e.getKey());
+            p.at = Long.parseLong(parts[0]);
+            p.caller = parts[1];
+            // Telefon yeniden başlarsa alarm silinir; eski kaydı gösterme
+            if (p.at < System.currentTimeMillis() - 15 * 60_000L) {
+                pendingPrefs(c).edit().remove(e.getKey()).apply();
+            } else {
+                list.add(p);
+            }
+        }
+        list.sort((a, b) -> Long.compare(a.at, b.at));
+        return list;
+    }
+
+    static void cancel(Context c, long dataId) {
+        PendingIntent pi = PendingIntent.getBroadcast(c, (int) dataId,
+                new Intent(c, Callback.class),
+                PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
+        if (pi != null) c.getSystemService(AlarmManager.class).cancel(pi);
+        pendingPrefs(c).edit().remove(String.valueOf(dataId)).apply();
+    }
+
+    static void now(Context c, Pending p) {
+        cancel(c, p.dataId);
+        Intent i = new Intent(c, Callback.class);
+        i.putExtra("dataId", p.dataId);
+        i.putExtra("caller", p.caller);
+        c.sendBroadcast(i);
     }
 
     // Rehberdeki "WhatsApp sesli arama" kaydını isimden veya numaradan bulur
@@ -89,6 +138,7 @@ public class Callback extends BroadcastReceiver {
         long dataId = intent.getLongExtra("dataId", -1);
         String caller = intent.getStringExtra("caller");
         if (dataId < 0) return;
+        pendingPrefs(c).edit().remove(String.valueOf(dataId)).apply();
 
         Intent call = new Intent(Intent.ACTION_VIEW);
         call.setDataAndType(Uri.withAppendedPath(

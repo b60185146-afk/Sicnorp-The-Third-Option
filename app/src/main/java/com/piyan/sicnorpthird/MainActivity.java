@@ -9,7 +9,6 @@ import android.service.notification.NotificationListenerService;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.Color;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
@@ -22,6 +21,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
+import android.content.res.Configuration;
 import androidx.core.app.ActivityCompat;
 
 public class MainActivity extends AppCompatActivity {
@@ -31,9 +32,9 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        applyTheme(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-        getWindow().setNavigationBarColor(Color.parseColor("#05080E"));
         prefs = getSharedPreferences("sicnorp_prefs", MODE_PRIVATE);
 
         findViewById(R.id.btnDil).setOnClickListener(v -> dilSec());
@@ -49,7 +50,28 @@ public class MainActivity extends AppCompatActivity {
 
         findViewById(R.id.tvSurum).setOnClickListener(v -> tani());
 
+        findViewById(R.id.btnTema).setOnClickListener(v -> temaDegistir());
+        findViewById(R.id.navCalls).setOnClickListener(v -> {
+            startActivity(new Intent(this, HistoryActivity.class));
+            overridePendingTransition(0, 0);
+        });
+
         yazilariGuncelle();
+    }
+
+    // Kaydedilmiş karanlık/açık seçimi; seçim yoksa telefonun ayarı kullanılır
+    static void applyTheme(android.content.Context c) {
+        SharedPreferences p = c.getSharedPreferences("sicnorp_prefs", MODE_PRIVATE);
+        if (!p.contains("dark")) return;
+        AppCompatDelegate.setDefaultNightMode(p.getBoolean("dark", false)
+                ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO);
+    }
+
+    private void temaDegistir() {
+        boolean dark = (getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        prefs.edit().putBoolean("dark", !dark).apply();
+        applyTheme(this);
     }
 
     @Override
@@ -105,10 +127,14 @@ public class MainActivity extends AppCompatActivity {
         yaz(R.id.opt10, metin("10dk", "10m"));
         yaz(R.id.opt15, metin("15dk", "15m"));
         yaz(R.id.tvSurum, metin("sürüm 3.1 · tanı ve test", "version 3.1 · check and test"));
+        yaz(R.id.navHome, metin("Ana sayfa", "Home"));
+        yaz(R.id.navCalls, metin("Aramalar", "Calls"));
+        findViewById(R.id.btnTema).setContentDescription(
+                metin("Karanlık / açık mod", "Dark / light mode"));
         seciliyiGoster();
     }
 
-    // Seçili süre kalın ve altı çizili görünür
+    // Seçili süre renkli ve kalın görünür
     private void seciliyiGoster() {
         int sure = prefs.getInt("delay_minutes", 5);
         boolean ozel = sure != 5 && sure != 10 && sure != 15;
@@ -121,9 +147,8 @@ public class MainActivity extends AppCompatActivity {
 
     private void isaretle(int id, boolean secili) {
         TextView t = findViewById(id);
-        t.setTypeface(Typeface.SERIF, secili ? Typeface.BOLD : Typeface.NORMAL);
-        t.getPaint().setUnderlineText(secili);
-        t.invalidate();
+        t.setSelected(secili);
+        t.setTypeface(Typeface.DEFAULT, secili ? Typeface.BOLD : Typeface.NORMAL);
     }
 
     private void sureKaydet(int dakika) {
