@@ -23,33 +23,39 @@
 
             <TextView
                 android:id="@+id/tvNumber"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
                 android:fontFamily="serif"
                 android:gravity="center"
                 android:textColor="#AAA8B0"
-                android:textSize="17sp" />
+                android:textSize="17sp"
+                android:maxLines="2"
+                android:ellipsize="end" />
 
             <TextView
                 android:id="@+id/tvCaller"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:fontFamily="serif"
                 android:gravity="center"
                 android:textColor="#BDBCC0"
-                android:textSize="36sp" />
+                android:textSize="36sp"
+                android:maxLines="2"
+                android:ellipsize="end" />
 
             <TextView
                 android:id="@+id/tvApp"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:fontFamily="serif"
                 android:gravity="center"
                 android:textColor="#BDBCC0"
-                android:textSize="18sp" />
+                android:textSize="18sp"
+                android:maxLines="1"
+                android:ellipsize="end" />
 
             <Space
                 android:layout_width="match_parent"
@@ -79,7 +85,8 @@
                     android:layout_marginTop="10dp"
                     android:fontFamily="serif"
                     android:textColor="#B8B7BA"
-                    android:textSize="22sp" />
+                    android:textSize="22sp"
+                    android:labelFor="@id/btnReddet" />
             </LinearLayout>
 
         <LinearLayout
@@ -111,7 +118,8 @@
                     android:layout_marginTop="10dp"
                     android:fontFamily="serif"
                     android:textColor="#B8B7BA"
-                    android:textSize="22sp" />
+                    android:textSize="22sp"
+                    android:labelFor="@id/btnKabul" />
             </LinearLayout>
 
             <Space
@@ -143,7 +151,8 @@
                     android:layout_marginTop="10dp"
                     android:fontFamily="serif"
                     android:textColor="#B8B7BA"
-                    android:textSize="22sp" />
+                    android:textSize="22sp"
+                    android:labelFor="@id/btnSicnorp" />
             </LinearLayout>
 
         </LinearLayout>
