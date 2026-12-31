@@ -216,8 +216,7 @@ public class SicnorpNotificationListener extends NotificationListenerService {
                     .setFullScreenIntent(show, true)
                     .setContentIntent(show)
                     .setOnlyAlertOnce(true)
-                    .setOngoing(true)
-                    .setTimeoutAfter(60000);
+                    .setOngoing(true);
 
             NotificationManager nm = ctx.getSystemService(NotificationManager.class);
             if (nm != null) nm.notify(NOTIF_ID, b.build());
