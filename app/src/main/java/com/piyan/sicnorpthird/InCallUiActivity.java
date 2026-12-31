@@ -124,7 +124,8 @@ public class InCallUiActivity extends Activity {
         TextView tv = findViewById(R.id.tvCountdown);
         tv.setVisibility(View.VISIBLE);
 
-        long minutes = Callback.delayMinutes(this);
+                long minutes = getSharedPreferences("sicnorp_prefs", MODE_PRIVATE)
+                .getInt("delay_minutes", 5);
         long millis = minutes * 60_000L;
 
         timer = new CountDownTimer(millis, 1000) {
