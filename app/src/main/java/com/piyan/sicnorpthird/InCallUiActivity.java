@@ -61,6 +61,13 @@ public class InCallUiActivity extends Activity {
     }
 
     private void handle(Intent intent) {
+        if (timer != null) {
+            timer.cancel();
+            timer = null;
+        }
+        findViewById(R.id.buttons).setVisibility(View.VISIBLE);
+        findViewById(R.id.tvCountdown).setVisibility(View.GONE);
+
         if (SicnorpNotificationListener.callKey == null) {
             finish();
             return;
@@ -124,7 +131,7 @@ public class InCallUiActivity extends Activity {
         TextView tv = findViewById(R.id.tvCountdown);
         tv.setVisibility(View.VISIBLE);
 
-                long minutes = getSharedPreferences("sicnorp_prefs", MODE_PRIVATE)
+        long minutes = getSharedPreferences("sicnorp_prefs", MODE_PRIVATE)
                 .getInt("delay_minutes", 5);
         long millis = minutes * 60_000L;
 
