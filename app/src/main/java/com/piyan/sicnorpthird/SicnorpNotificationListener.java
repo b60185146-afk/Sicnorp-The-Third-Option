@@ -208,7 +208,6 @@ public class SicnorpNotificationListener extends NotificationListenerService {
                     .setSmallIcon(R.drawable.ic_phone_up)
                     .setContentTitle(caller)
                     .setContentText(Dil.t(ctx, "Sicnorp araması — dokun", "Sicnorp call — tap"))
-                    .setStyle(new NotificationCompat.DecoratedCustomViewStyle())
                     .setCustomHeadsUpContentView(rv)
                     .setCustomBigContentView(rv)
                     .setPriority(NotificationCompat.PRIORITY_MAX)
