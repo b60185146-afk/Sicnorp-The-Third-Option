@@ -11,15 +11,18 @@ import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CountDownTimer;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.lang.ref.WeakReference;
+import java.util.Locale;
 
 public class InCallUiActivity extends Activity {
 
     private static WeakReference<InCallUiActivity> open = new WeakReference<>(null);
+    private CountDownTimer timer;
 
     static void close() {
         InCallUiActivity a = open.get();
@@ -49,6 +52,12 @@ public class InCallUiActivity extends Activity {
         super.onNewIntent(intent);
         setIntent(intent);
         handle(intent);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (timer != null) timer.cancel();
+        super.onDestroy();
     }
 
     private void handle(Intent intent) {
@@ -89,16 +98,51 @@ public class InCallUiActivity extends Activity {
         }
         if (command.equals("answer")) {
             send(SicnorpNotificationListener.answerIntent);
-        } else {
-            send(SicnorpNotificationListener.declineIntent);
-            if (command.equals("sicnorp")) {
-                Callback.schedule(this, SicnorpNotificationListener.appName,
-                        SicnorpNotificationListener.caller);
-            }
+            getSystemService(NotificationManager.class)
+                    .cancel(SicnorpNotificationListener.NOTIF_ID);
+            finish();
+            return;
         }
+        if (command.equals("sicnorp")) {
+            send(SicnorpNotificationListener.declineIntent);
+            Callback.schedule(this, SicnorpNotificationListener.appName,
+                    SicnorpNotificationListener.caller);
+            getSystemService(NotificationManager.class)
+                    .cancel(SicnorpNotificationListener.NOTIF_ID);
+            startCountdown();
+            return;
+        }
+        // decline
+        send(SicnorpNotificationListener.declineIntent);
         getSystemService(NotificationManager.class)
                 .cancel(SicnorpNotificationListener.NOTIF_ID);
         finish();
+    }
+
+    private void startCountdown() {
+        findViewById(R.id.buttons).setVisibility(View.GONE);
+        TextView tv = findViewById(R.id.tvCountdown);
+        tv.setVisibility(View.VISIBLE);
+
+        long minutes = Callback.delayMinutes(this);
+        long millis = minutes * 60_000L;
+
+        timer = new CountDownTimer(millis, 1000) {
+            @Override
+            public void onTick(long left) {
+                long totalSec = (left + 999) / 1000;
+                long m = totalSec / 60;
+                long s = totalSec % 60;
+                tv.setText(String.format(Locale.US, "%02d.%02d dakika", m, s));
+            }
+
+            @Override
+            public void onFinish() {
+                tv.setText("00.00 dakika");
+                finish();
+            }
+        };
+        timer.start();
     }
 
     // Asıl uygulamanın Cevapla / Reddet düğmesine basar
