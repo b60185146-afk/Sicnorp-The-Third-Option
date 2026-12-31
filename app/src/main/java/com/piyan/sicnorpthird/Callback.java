@@ -25,23 +25,23 @@ public class Callback extends BroadcastReceiver {
     private static final String CHANNEL_ID = "sicnorp_callback";
     private static final String VOIP = "vnd.android.cursor.item/vnd.com.whatsapp.voip.call";
 
-    static void schedule(Context c, String app, String caller) {
+    static long schedule(Context c, String app, String caller) {
         if (!"WhatsApp".equals(app)) {
             toast(c, Dil.t(c, "Geri arama şimdilik sadece WhatsApp için",
                     "Call back only works with WhatsApp for now"));
-            return;
+            return -1;
         }
         if (c.checkSelfPermission(Manifest.permission.READ_CONTACTS)
                 != PackageManager.PERMISSION_GRANTED) {
             toast(c, Dil.t(c, "Geri arama için rehber izni ver",
                     "Allow contacts access for call back"));
-            return;
+            return -1;
         }
         long dataId = findCall(c, caller);
         if (dataId < 0) {
             toast(c, caller + Dil.t(c, " rehberde bulunamadı, geri aranamayacak",
                     " is not in your contacts, cannot call back"));
-            return;
+            return -1;
         }
 
         int minutes = c.getSharedPreferences("sicnorp_prefs", Context.MODE_PRIVATE)
@@ -61,6 +61,7 @@ public class Callback extends BroadcastReceiver {
         pendingPrefs(c).edit().putString(String.valueOf(dataId), at + "|" + caller).apply();
         toast(c, minutes + Dil.t(c, " dakika sonra geri aranacak: ",
                 " min until calling back: ") + caller);
+        return at;
     }
 
     static final class Pending {

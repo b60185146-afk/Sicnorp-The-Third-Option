@@ -8,6 +8,10 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.widget.LinearLayout;
+import java.util.Locale;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -20,7 +24,7 @@ public class InCallUiActivity extends Activity {
 
     static void close() {
         InCallUiActivity a = open.get();
-        if (a != null) a.finish();
+        if (a != null && a.postponedUntil == 0) a.finish();
     }
 
     @Override
@@ -41,7 +45,74 @@ public class InCallUiActivity extends Activity {
         findViewById(R.id.btnKabul).setOnClickListener(v -> press(v, "answer"));
         findViewById(R.id.btnSicnorp).setOnClickListener(v -> press(v, "sicnorp"));
 
+        if (savedInstanceState != null && savedInstanceState.getLong("until") > 0) {
+            // Ekran yeniden oluşturulduysa geri sayım kaldığı yerden sürer
+            ((TextView) findViewById(R.id.tvCaller)).setText(savedInstanceState.getString("caller"));
+            ((TextView) findViewById(R.id.tvApp)).setText(savedInstanceState.getString("app"));
+            postponedKey = savedInstanceState.getString("key");
+            showPostponed(savedInstanceState.getLong("until"));
+            return;
+        }
         handle(getIntent());
+    }
+
+    // 0: normal arama ekranı; aksi halde geri aramanın zamanı
+    private long postponedUntil;
+    private String postponedKey;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+
+    private final Runnable countdown = new Runnable() {
+        @Override
+        public void run() {
+            long left = (postponedUntil - System.currentTimeMillis() + 999) / 1000;
+            if (left <= 0) {
+                finish();
+                return;
+            }
+            String time = String.format(Locale.ROOT, "%02d.%02d", left / 60, left % 60);
+            ((TextView) findViewById(R.id.tvErteleme)).setText(Dil.t(InCallUiActivity.this,
+                    "Arama Sicnorplandı,\narama " + time + " dakika ertelendi",
+                    "Call Sicnorped,\ncall delayed " + time + " minutes"));
+            handler.postDelayed(this, 200);
+        }
+    };
+
+    private void showPostponed(long until) {
+        postponedUntil = until;
+        setPostponedViews(true);
+        handler.removeCallbacks(countdown);
+        countdown.run();
+    }
+
+    // Geri sayımda düğmeler ve arama bilgisi gizlenir, isim avatarın altına gelir
+    private void setPostponedViews(boolean postponed) {
+        int call = postponed ? View.GONE : View.VISIBLE;
+        findViewById(R.id.tvNumber).setVisibility(call);
+        ((View) findViewById(R.id.btnReddet).getParent()).setVisibility(call);
+        ((View) findViewById(R.id.btnKabul).getParent().getParent()).setVisibility(call);
+        findViewById(R.id.tvErteleme).setVisibility(postponed ? View.VISIBLE : View.GONE);
+        View caller = findViewById(R.id.tvCaller);
+        LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) caller.getLayoutParams();
+        params.topMargin = Math.round((postponed ? -6 : 8)
+                * getResources().getDisplayMetrics().density);
+        caller.setLayoutParams(params);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        if (postponedUntil == 0) return;
+        state.putLong("until", postponedUntil);
+        state.putString("key", postponedKey);
+        state.putString("caller",
+                ((TextView) findViewById(R.id.tvCaller)).getText().toString());
+        state.putString("app", ((TextView) findViewById(R.id.tvApp)).getText().toString());
+    }
+
+    @Override
+    protected void onDestroy() {
+        handler.removeCallbacks(countdown);
+        super.onDestroy();
     }
 
     private boolean pressed;
@@ -72,7 +143,15 @@ public class InCallUiActivity extends Activity {
     }
 
     private void handle(Intent intent) {
-        if (SicnorpNotificationListener.callKey == null) {
+        String key = SicnorpNotificationListener.callKey;
+        if (postponedUntil > 0) {
+            // Ertelenen aramanın son güncellemeleri ekranı değiştirmesin
+            if (key == null || key.equals(postponedKey)) return;
+            // Yeni bir arama geldi: normal ekrana dön
+            postponedUntil = 0;
+            handler.removeCallbacks(countdown);
+            setPostponedViews(false);
+        } else if (key == null) {
             finish();
             return;
         }
@@ -94,6 +173,8 @@ public class InCallUiActivity extends Activity {
         }
 
         String command = intent.getStringExtra("command");
+        // Aynı komut ikinci kez çalışmasın
+        intent.removeExtra("command");
         if (command != null && !command.equals("show")) run(command);
     }
 
@@ -104,23 +185,35 @@ public class InCallUiActivity extends Activity {
                     Toast.LENGTH_LONG).show();
             getSystemService(NotificationManager.class)
                     .cancel(SicnorpNotificationListener.NOTIF_ID);
-            finish();
+            if (command.equals("sicnorp")) {
+                int minutes = getSharedPreferences("sicnorp_prefs", MODE_PRIVATE)
+                        .getInt("delay_minutes", 5);
+                postponedKey = "test";
+                showPostponed(System.currentTimeMillis() + minutes * 60_000L);
+            } else {
+                finish();
+            }
             return;
         }
         CallHistory.add(this, SicnorpNotificationListener.caller,
                 SicnorpNotificationListener.appName, command);
+        long until = -1;
+        postponedKey = SicnorpNotificationListener.callKey;
         if (command.equals("answer")) {
             send(SicnorpNotificationListener.answerIntent);
         } else {
-            send(SicnorpNotificationListener.declineIntent);
             if (command.equals("sicnorp")) {
-                Callback.schedule(this, SicnorpNotificationListener.appName,
+                until = Callback.schedule(this, SicnorpNotificationListener.appName,
                         SicnorpNotificationListener.caller);
+                // Ret bildirimi kaldırmadan önce ekran "kapanmasın" durumuna geçer
+                if (until > 0) showPostponed(until);
             }
+            send(SicnorpNotificationListener.declineIntent);
         }
         getSystemService(NotificationManager.class)
                 .cancel(SicnorpNotificationListener.NOTIF_ID);
-        finish();
+        // Geri arama kurulamadıysa sayacak bir süre yok, ekran kapanır
+        if (until <= 0) finish();
     }
 
     // Asıl uygulamanın Cevapla / Reddet düğmesine basar
