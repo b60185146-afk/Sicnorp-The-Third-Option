@@ -46,7 +46,7 @@
                 android:id="@+id/ivPhoto"
                 android:layout_width="126dp"
                 android:layout_height="126dp"
-                                android:src="@drawable/ic_avatar" />
+                android:src="@drawable/ic_avatar" />
 
             <TextView
                 android:id="@+id/tvNumber"
@@ -83,48 +83,108 @@
                 android:layout_height="0dp"
                 android:layout_weight="3" />
 
-            <ImageButton
-                android:id="@+id/btnReddet"
-                android:layout_width="128dp"
-                android:layout_height="128dp"
-                android:padding="34dp"
-                android:background="@drawable/circle_red"
-                android:src="@drawable/ic_phone_down"
-                android:scaleType="fitCenter"
-                android:tint="@color/incall_icon_tint" />
-
             <LinearLayout
+                android:id="@+id/buttons"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:orientation="horizontal"
+                android:orientation="vertical"
                 android:gravity="center_horizontal">
 
                 <ImageButton
-                    android:id="@+id/btnKabul"
+                    android:id="@+id/btnReddet"
                     android:layout_width="128dp"
                     android:layout_height="128dp"
                     android:padding="34dp"
-                    android:background="@drawable/circle_green"
-                    android:src="@drawable/ic_phone_up"
+                    android:background="@drawable/circle_red"
+                    android:src="@drawable/ic_phone_down"
                     android:scaleType="fitCenter"
                     android:tint="@color/incall_icon_tint" />
 
-                <Space
-                    android:layout_width="24dp"
-                    android:layout_height="1dp" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Reddet"
+                    android:textSize="18sp"
+                    android:textColor="@color/incall_number"
+                    android:fontFamily="serif" />
 
-                <ImageButton
-                    android:id="@+id/btnSicnorp"
-                    android:layout_width="128dp"
-                    android:layout_height="128dp"
-                    android:padding="34dp"
-                    android:background="@drawable/circle_purple"
-                    android:src="@drawable/ic_phone_up"
-                    android:scaleType="fitCenter"
-                    android:tint="@color/incall_icon_tint"
-                    android:scaleX="-1" />
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_horizontal">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:gravity="center_horizontal">
+
+                        <ImageButton
+                            android:id="@+id/btnKabul"
+                            android:layout_width="128dp"
+                            android:layout_height="128dp"
+                            android:padding="34dp"
+                            android:background="@drawable/circle_green"
+                            android:src="@drawable/ic_phone_up"
+                            android:scaleType="fitCenter"
+                            android:tint="@color/incall_icon_tint" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:text="Kabul et"
+                            android:textSize="18sp"
+                            android:textColor="@color/incall_number"
+                            android:fontFamily="serif" />
+                    </LinearLayout>
+
+                    <Space
+                        android:layout_width="24dp"
+                        android:layout_height="1dp" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:gravity="center_horizontal">
+
+                        <ImageButton
+                            android:id="@+id/btnSicnorp"
+                            android:layout_width="128dp"
+                            android:layout_height="128dp"
+                            android:padding="34dp"
+                            android:background="@drawable/circle_purple"
+                            android:src="@drawable/ic_phone_up"
+                            android:scaleType="fitCenter"
+                            android:tint="@color/incall_icon_tint"
+                            android:scaleX="-1" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:text="Sicnorp"
+                            android:textSize="18sp"
+                            android:textColor="@color/incall_number"
+                            android:fontFamily="serif" />
+                    </LinearLayout>
+                </LinearLayout>
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvCountdown"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:textSize="20sp"
+                android:textColor="@color/incall_app"
+                android:fontFamily="serif"
+                android:gravity="center"
+                android:visibility="gone" />
 
             <Space
                 android:layout_width="match_parent"
