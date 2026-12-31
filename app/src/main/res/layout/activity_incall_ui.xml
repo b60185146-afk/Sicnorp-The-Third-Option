@@ -65,7 +65,7 @@
                 android:fontFamily="serif"
                 android:fontFeatureSettings="tnum"
                 android:gravity="center"
-                android:lineHeight="18dp"
+                android:lineHeight="18sp"
                 android:textColor="#8A80AE"
                 android:textSize="22sp"
                 android:visibility="gone" />
