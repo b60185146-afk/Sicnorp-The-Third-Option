@@ -68,93 +68,122 @@
             android:visibility="gone" />
     </LinearLayout>
 
+    <!-- Tuşlar ekranın alt kısmında, ekran yüksekliğine orantılı (ağırlıklı boşluklar) -->
     <LinearLayout
-        android:id="@+id/colReddet"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal|top"
-        android:layout_marginTop="367dp"
-        android:gravity="center_horizontal"
-        android:orientation="vertical">
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingBottom="28dp">
 
-        <ImageButton
-            android:id="@+id/btnReddet"
-            android:layout_width="106dp"
-            android:layout_height="106dp"
-            android:background="@drawable/circle_red"
-            android:padding="34dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_phone_down"
-            android:tint="#B8B8B8" />
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="58" />
 
-        <TextView
-            android:id="@+id/tvReddet"
+        <LinearLayout
+            android:id="@+id/colReddet"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:fontFamily="sans-serif"
-            android:textColor="#B8B7BA"
-            android:textSize="20sp" />
-    </LinearLayout>
+            android:layout_gravity="center_horizontal"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
 
-    <LinearLayout
-        android:id="@+id/colKabul"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="start|top"
-        android:layout_marginStart="62dp"
-        android:layout_marginTop="523dp"
-        android:gravity="center_horizontal"
-        android:orientation="vertical">
+            <ImageButton
+                android:id="@+id/btnReddet"
+                android:layout_width="106dp"
+                android:layout_height="106dp"
+                android:background="@drawable/circle_red"
+                android:padding="34dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_phone_down"
+                android:tint="#B8B8B8" />
 
-        <ImageButton
-            android:id="@+id/btnKabul"
-            android:layout_width="106dp"
-            android:layout_height="106dp"
-            android:background="@drawable/circle_green"
-            android:padding="34dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_phone_up"
-            android:tint="#B8B8B8" />
+            <TextView
+                android:id="@+id/tvReddet"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="sans-serif"
+                android:textColor="#B8B7BA"
+                android:textSize="20sp" />
+        </LinearLayout>
 
-        <TextView
-            android:id="@+id/tvKabul"
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="18" />
+
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:fontFamily="sans-serif"
-            android:textColor="#B8B7BA"
-            android:textSize="20sp" />
-    </LinearLayout>
+            android:layout_gravity="center_horizontal"
+            android:gravity="top"
+            android:orientation="horizontal">
 
-    <LinearLayout
-        android:id="@+id/colSicnorp"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="start|top"
-        android:layout_marginStart="192dp"
-        android:layout_marginTop="535dp"
-        android:gravity="center_horizontal"
-        android:orientation="vertical">
+            <LinearLayout
+                android:id="@+id/colKabul"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
 
-        <ImageButton
-            android:id="@+id/btnSicnorp"
-            android:layout_width="106dp"
-            android:layout_height="106dp"
-            android:background="@drawable/circle_purple"
-            android:padding="34dp"
-            android:scaleType="fitCenter"
-            android:scaleX="-1"
-            android:src="@drawable/ic_phone_up"
-            android:tint="#B8B8B8" />
+                <ImageButton
+                    android:id="@+id/btnKabul"
+                    android:layout_width="106dp"
+                    android:layout_height="106dp"
+                    android:background="@drawable/circle_green"
+                    android:padding="34dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_phone_up"
+                    android:tint="#B8B8B8" />
 
-        <TextView
-            android:id="@+id/tvSicnorp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:fontFamily="sans-serif"
-            android:textColor="#B8B7BA"
-            android:textSize="20sp" />
+                <TextView
+                    android:id="@+id/tvKabul"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="sans-serif"
+                    android:textColor="#B8B7BA"
+                    android:textSize="20sp" />
+            </LinearLayout>
+
+            <Space
+                android:layout_width="24dp"
+                android:layout_height="1dp" />
+
+            <LinearLayout
+                android:id="@+id/colSicnorp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <ImageButton
+                    android:id="@+id/btnSicnorp"
+                    android:layout_width="106dp"
+                    android:layout_height="106dp"
+                    android:background="@drawable/circle_purple"
+                    android:padding="34dp"
+                    android:scaleType="fitCenter"
+                    android:scaleX="-1"
+                    android:src="@drawable/ic_phone_up"
+                    android:tint="#B8B8B8" />
+
+                <TextView
+                    android:id="@+id/tvSicnorp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="sans-serif"
+                    android:textColor="#B8B7BA"
+                    android:textSize="20sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="24" />
     </LinearLayout>
 </FrameLayout>

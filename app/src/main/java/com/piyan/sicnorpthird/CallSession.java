@@ -19,6 +19,19 @@ final class CallSession {
     static String app;
     static long startMs;
     static PendingIntent hangUp;
+    // Tanı ekranındaki test araması: gerçek arama değildir, kapatma yalnızca ekranı kapatır
+    static boolean test;
+
+    static void startTest(Context c, String who, String appName) {
+        active = true;
+        test = true;
+        startMs = System.currentTimeMillis();
+        key = "test-call";
+        caller = who;
+        app = appName;
+        hangUp = null;
+        OngoingOverlay.show(c);
+    }
 
     static void begin(Context c, String newKey, String who, String appName, PendingIntent hang) {
         SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
@@ -29,6 +42,7 @@ final class CallSession {
             startMs = saved > 0 ? saved : System.currentTimeMillis();
             p.edit().putLong("start", startMs).apply();
         }
+        test = false;
         key = newKey;
         caller = who;
         app = appName;
@@ -43,6 +57,7 @@ final class CallSession {
 
     static void end(Context c) {
         active = false;
+        test = false;
         key = null;
         hangUp = null;
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply();

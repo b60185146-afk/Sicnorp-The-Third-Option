@@ -102,8 +102,19 @@ public class MainActivity extends AppCompatActivity {
                 .setMessage(durum)
                 .setPositiveButton("Test bildirimi",
                         (d, w) -> SicnorpNotificationListener.showTest(this))
+                .setNeutralButton("Arama ekranı testi", (d, w) -> aramaEkraniTesti())
                 .setNegativeButton("Kapat", null)
                 .show();
+    }
+
+    // Arama sırasındaki ekranı (konuşma ekranı) örnek kişiyle açar
+    private void aramaEkraniTesti() {
+        if (!android.provider.Settings.canDrawOverlays(this)) {
+            Toast.makeText(this, metin("Önce \"Diğer uygulamaların üzerinde göster\" iznini verin",
+                    "Allow \"Display over other apps\" first"), Toast.LENGTH_LONG).show();
+            return;
+        }
+        CallSession.startTest(this, "+90 5XX XXX XX XX", "WhatsApp");
     }
 
     private String metin(String tr, String en) {

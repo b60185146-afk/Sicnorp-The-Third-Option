@@ -249,6 +249,12 @@ final class OngoingOverlay {
 
     private static void finish(boolean reCall) {
         Context app = appCtx;
+        if (CallSession.test) {
+            Toast.makeText(app, Dil.t(app, "Test araması kapatıldı",
+                    "Test call ended"), Toast.LENGTH_SHORT).show();
+            CallSession.end(app);
+            return;
+        }
         PendingIntent hang = CallSession.hangUp;
         if (hang == null) {
             Toast.makeText(app, Dil.t(app, "Bu aramayı WhatsApp'tan bitirin",
