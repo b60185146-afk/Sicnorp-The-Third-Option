@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/call_bg"
-    android:fillViewport="true">
+    android:background="@drawable/call_bg">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -11,168 +10,151 @@
         android:gravity="center_horizontal"
         android:orientation="vertical"
         android:paddingStart="20dp"
-        android:paddingTop="28dp"
-        android:paddingEnd="20dp"
-        android:paddingBottom="24dp">
+        android:paddingTop="40dp"
+        android:paddingEnd="20dp">
 
-            <ImageView
-                android:id="@+id/ivPhoto"
-                android:layout_width="126dp"
-                android:layout_height="126dp"
-                android:src="@drawable/ic_avatar_line" />
+        <ImageView
+            android:id="@+id/ivPhoto"
+            android:layout_width="125dp"
+            android:layout_height="125dp"
+            android:src="@drawable/ic_avatar_line" />
 
-            <TextView
-                android:id="@+id/tvNumber"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:fontFamily="serif"
-                android:gravity="center"
-                android:textColor="#AAA8B0"
-                android:textSize="17sp"
-                android:maxLines="2"
-                android:ellipsize="end" />
-
-            <TextView
-                android:id="@+id/tvCaller"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:fontFamily="serif"
-                android:gravity="center"
-                android:textColor="#BDBCC0"
-                android:textSize="36sp"
-                android:maxLines="2"
-                android:ellipsize="end" />
-
-            <TextView
-                android:id="@+id/tvApp"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:fontFamily="serif"
-                android:gravity="center"
-                android:textColor="#BDBCC0"
-                android:textSize="18sp"
-                android:maxLines="1"
-                android:ellipsize="end" />
-
-            <TextView
-                android:id="@+id/tvErteleme"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="-2dp"
-                android:fontFamily="serif"
-                android:fontFeatureSettings="tnum"
-                android:gravity="center"
-                android:lineHeight="18sp"
-                android:textColor="#8A80AE"
-                android:textSize="22sp"
-                android:visibility="gone" />
-
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="4" />
-
-            <LinearLayout
-                android:layout_width="140dp"
-                android:layout_height="wrap_content"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
-
-                <ImageButton
-                    android:id="@+id/btnReddet"
-                    android:layout_width="96dp"
-                    android:layout_height="96dp"
-                    android:background="@drawable/circle_red"
-                    android:padding="26dp"
-                    android:tint="#B8B8B8"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_phone_down" />
-
-                <TextView
-                    android:id="@+id/tvReddet"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:fontFamily="serif"
-                    android:textColor="#B8B7BA"
-                    android:textSize="22sp"
-                    android:labelFor="@id/btnReddet" />
-            </LinearLayout>
-
-        <LinearLayout
+        <TextView
+            android:id="@+id/tvNumber"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:orientation="horizontal">
+            android:layout_marginTop="12dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif"
+            android:gravity="center"
+            android:maxLines="2"
+            android:textColor="#AAA8B0"
+            android:textSize="17sp" />
 
-            <LinearLayout
-                android:layout_width="140dp"
-                android:layout_height="wrap_content"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
+        <TextView
+            android:id="@+id/tvCaller"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif"
+            android:gravity="center"
+            android:maxLines="2"
+            android:textColor="#BDBCC0"
+            android:textSize="36sp" />
 
-                <ImageButton
-                    android:id="@+id/btnKabul"
-                    android:layout_width="96dp"
-                    android:layout_height="96dp"
-                    android:background="@drawable/circle_green"
-                    android:padding="26dp"
-                    android:tint="#B8B8B8"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_phone_up" />
+        <TextView
+            android:id="@+id/tvApp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textColor="#BDBCC0"
+            android:textSize="18sp" />
 
-                <TextView
-                    android:id="@+id/tvKabul"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:fontFamily="serif"
-                    android:textColor="#B8B7BA"
-                    android:textSize="22sp"
-                    android:labelFor="@id/btnKabul" />
-            </LinearLayout>
-
-            <Space
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
-
-            <LinearLayout
-                android:layout_width="140dp"
-                android:layout_height="wrap_content"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
-
-                <ImageButton
-                    android:id="@+id/btnSicnorp"
-                    android:layout_width="96dp"
-                    android:layout_height="96dp"
-                    android:background="@drawable/circle_purple"
-                    android:padding="26dp"
-                    android:tint="#B8B8B8"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_phone_up"
-                    android:scaleX="-1" />
-
-                <TextView
-                    android:id="@+id/tvSicnorp"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:fontFamily="serif"
-                    android:textColor="#B8B7BA"
-                    android:textSize="22sp"
-                    android:labelFor="@id/btnSicnorp" />
-            </LinearLayout>
-
-        </LinearLayout>
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="3" />
-
+        <TextView
+            android:id="@+id/tvErteleme"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:fontFamily="sans-serif"
+            android:gravity="center"
+            android:lineHeight="26sp"
+            android:textColor="#8A80AE"
+            android:textSize="22sp"
+            android:visibility="gone" />
     </LinearLayout>
-</ScrollView>
+
+    <LinearLayout
+        android:id="@+id/colReddet"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal|top"
+        android:layout_marginTop="367dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <ImageButton
+            android:id="@+id/btnReddet"
+            android:layout_width="106dp"
+            android:layout_height="106dp"
+            android:background="@drawable/circle_red"
+            android:padding="34dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_phone_down"
+            android:tint="#B8B8B8" />
+
+        <TextView
+            android:id="@+id/tvReddet"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:fontFamily="sans-serif"
+            android:textColor="#B8B7BA"
+            android:textSize="20sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/colKabul"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="start|top"
+        android:layout_marginStart="51dp"
+        android:layout_marginTop="523dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <ImageButton
+            android:id="@+id/btnKabul"
+            android:layout_width="106dp"
+            android:layout_height="106dp"
+            android:background="@drawable/circle_green"
+            android:padding="34dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_phone_up"
+            android:tint="#B8B8B8" />
+
+        <TextView
+            android:id="@+id/tvKabul"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:fontFamily="sans-serif"
+            android:textColor="#B8B7BA"
+            android:textSize="20sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/colSicnorp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end|top"
+        android:layout_marginEnd="49dp"
+        android:layout_marginTop="535dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <ImageButton
+            android:id="@+id/btnSicnorp"
+            android:layout_width="106dp"
+            android:layout_height="106dp"
+            android:background="@drawable/circle_purple"
+            android:padding="34dp"
+            android:scaleType="fitCenter"
+            android:scaleX="-1"
+            android:src="@drawable/ic_phone_up"
+            android:tint="#B8B8B8" />
+
+        <TextView
+            android:id="@+id/tvSicnorp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:fontFamily="sans-serif"
+            android:textColor="#B8B7BA"
+            android:textSize="20sp" />
+    </LinearLayout>
+</FrameLayout>

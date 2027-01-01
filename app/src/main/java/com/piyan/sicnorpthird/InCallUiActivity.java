@@ -88,8 +88,9 @@ public class InCallUiActivity extends Activity {
     private void setPostponedViews(boolean postponed) {
         int call = postponed ? View.GONE : View.VISIBLE;
         findViewById(R.id.tvNumber).setVisibility(call);
-        ((View) findViewById(R.id.btnReddet).getParent()).setVisibility(call);
-        ((View) findViewById(R.id.btnKabul).getParent().getParent()).setVisibility(call);
+        findViewById(R.id.colReddet).setVisibility(call);
+        findViewById(R.id.colKabul).setVisibility(call);
+        findViewById(R.id.colSicnorp).setVisibility(call);
         findViewById(R.id.tvErteleme).setVisibility(postponed ? View.VISIBLE : View.GONE);
         View caller = findViewById(R.id.tvCaller);
         LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) caller.getLayoutParams();

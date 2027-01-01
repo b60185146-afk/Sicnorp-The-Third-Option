@@ -16,6 +16,7 @@ import android.provider.Settings;
 import android.widget.Toast;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import androidx.core.app.NotificationCompat;
 
@@ -112,8 +113,24 @@ public class Callback extends BroadcastReceiver {
     // Rehberdeki "WhatsApp sesli arama" kaydını isimden veya numaradan bulur
     private static long findCall(Context c, String caller) {
         long id = query(c, ContactsContract.Data.DISPLAY_NAME + "=?", caller);
-        if (id >= 0 || !caller.matches("[+0-9 ()\\-\\u00a0\\u200e\\u202a\\u202c]+")) return id;
+        if (id >= 0) return id;
 
+        // Büyük/küçük harf ve baştaki-sondaki boşluk farkını yok say
+        String wanted = caller.trim().toLowerCase(Locale.ROOT);
+        try (Cursor cur = c.getContentResolver().query(ContactsContract.Data.CONTENT_URI,
+                new String[]{ContactsContract.Data.CONTACT_ID, ContactsContract.Data.DISPLAY_NAME},
+                ContactsContract.Data.MIMETYPE + "=?", new String[]{VOIP}, null)) {
+            while (cur != null && cur.moveToNext()) {
+                String name = cur.getString(1);
+                if (name != null && name.trim().toLowerCase(Locale.ROOT).equals(wanted)) {
+                    long found = query(c, ContactsContract.Data.CONTACT_ID + "=?", cur.getString(0));
+                    if (found >= 0) return found;
+                }
+            }
+        }
+
+        // Ad eşleşmezse ve metin bir numaraysa numaradan bul
+        if (!caller.matches("[+0-9 ()\\-\\u00a0\\u200e\\u202a\\u202c]+")) return -1;
         Uri lookup = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
                 Uri.encode(caller.replaceAll("[^+0-9]", "")));
         try (Cursor cur = c.getContentResolver().query(lookup,
