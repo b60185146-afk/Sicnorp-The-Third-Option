@@ -43,7 +43,7 @@ public class SicnorpNotificationListener extends NotificationListenerService {
 
     // ---------- kayıt ----------
 
-    private static void record(Context ctx, String msg) {
+    static void record(Context ctx, String msg) {
         try {
             SharedPreferences sp = ctx.getSharedPreferences("sicnorp_log", 0);
             String ts = new SimpleDateFormat("HH:mm:ss", Locale.ROOT).format(new Date());
@@ -284,6 +284,7 @@ public class SicnorpNotificationListener extends NotificationListenerService {
         if (sbn != null && sbn.getKey().equals(callKey)) {
             endCall();
         }
+        if (sbn != null) CallSession.removed(this, sbn.getKey());
     }
 
     @Override
@@ -328,6 +329,33 @@ public class SicnorpNotificationListener extends NotificationListenerService {
         boolean categoryCall = "call".equals(n.category);
         int callType = extras != null ? extras.getInt("android.callType", 0) : 0;
         boolean incomingType = callType == 1;
+
+        // Konuşma sürerken WhatsApp'ın "devam ediyor" bildirimi: sayaç ve kapatma düğmesi
+        boolean ongoing = (n.flags & Notification.FLAG_ONGOING_EVENT) != 0;
+        if ("WhatsApp".equals(label) && ongoing && answer == null && decline == null
+                && callType != 1 && !textTr.contains("gelen") && !textEn.contains("incoming")
+                && (categoryCall || callType == 2 || textTr.contains("arama") || textEn.contains("call"))) {
+            PendingIntent hang = null;
+            if (n.actions != null) {
+                for (Notification.Action a : n.actions) {
+                    if (a == null || a.title == null || a.actionIntent == null) continue;
+                    String title = a.title.toString();
+                    String t = title.toLowerCase(new Locale("tr")) + " " + title.toLowerCase(Locale.ROOT);
+                    if (t.contains("kapat") || t.contains("sonland") || t.contains("bitir")
+                            || t.contains("hang") || t.contains("end call")) {
+                        hang = a.actionIntent;
+                        break;
+                    }
+                }
+            }
+            CharSequence ongoingTitle = extras != null ? extras.getCharSequence("android.title") : null;
+            String who = ongoingTitle != null && !"WhatsApp".equals(ongoingTitle.toString())
+                    ? ongoingTitle.toString() : caller;
+            CallSession.begin(this, sbn.getKey(), who == null ? "Bilinmeyen" : who, label, hang);
+            record(label + " | devam eden arama | kapatma düğmesi=" + (hang != null)
+                    + " | kategori=" + n.category + " | tür=" + callType);
+            return;
+        }
 
         boolean gelen = categoryCall && (incomingType
                 || answer != null
