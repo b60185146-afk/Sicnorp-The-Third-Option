@@ -79,6 +79,7 @@ final class OngoingOverlay {
             return;
         }
         collapsed = false;
+        Motion.windowIn(full);
         waves.start();
         handler.post(tick);
     }
@@ -166,18 +167,21 @@ final class OngoingOverlay {
         FrameLayout shrink = smallCircle(app, R.drawable.ic_ongoing_shrink);
         circle(root, shrink, 227, 2035, 190);
         shrink.setOnClickListener(v -> collapse());
+        Motion.pressable(shrink);
         TextView lShrink = smallLabel(app, Dil.t(app, "Küçült", "Shrink"));
         box(root, lShrink, 202, 2215, 240, 80);
 
         FrameLayout speaker = smallCircle(app, R.drawable.ic_ongoing_mute);
         circle(root, speaker, 450, 2035, 190);
         speaker.setOnClickListener(v -> toggleSpeaker());
+        Motion.pressable(speaker);
         labelSpeaker = smallLabel(app, Dil.t(app, "Sesini kapat", "Mute"));
         box(root, labelSpeaker, 425, 2215, 240, 80);
 
         FrameLayout mic = smallCircle(app, R.drawable.ic_ongoing_mic);
         circle(root, mic, 671, 2035, 190);
         mic.setOnClickListener(v -> toggleMic());
+        Motion.pressable(mic);
         labelMic = smallLabel(app, Dil.t(app, "Mikrofon", "Mic"));
         box(root, labelMic, 646, 2215, 240, 80);
 
@@ -185,6 +189,7 @@ final class OngoingOverlay {
         FrameLayout close = smallCircle(app, R.drawable.ic_ongoing_close);
         circle(root, close, 50, 90, 110);
         close.setOnClickListener(v -> collapse());
+        Motion.pressable(close);
         return root;
     }
 
@@ -204,6 +209,12 @@ final class OngoingOverlay {
             wm.removeView(full);
             bubble = b;
             collapsed = true;
+            // Baloncuk yaylanarak açılır
+            b.setAlpha(0f);
+            b.setScaleX(0.5f);
+            b.setScaleY(0.5f);
+            b.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(340)
+                    .setInterpolator(Motion.SPRING).start();
         } catch (RuntimeException ignored) {
         }
     }
@@ -213,6 +224,7 @@ final class OngoingOverlay {
         try {
             wm.addView(full, fullParams);
             wm.removeView(bubble);
+            Motion.windowIn(full);
         } catch (RuntimeException ignored) {
         }
         bubble = null;

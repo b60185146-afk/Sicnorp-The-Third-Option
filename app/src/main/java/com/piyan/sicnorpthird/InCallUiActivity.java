@@ -32,6 +32,11 @@ public class InCallUiActivity extends Activity {
         super.onCreate(savedInstanceState);
         open = new WeakReference<>(this);
         setContentView(R.layout.activity_incall_ui);
+        // Açılış: ekran belirir, tuşlar alttan sırayla yükselir
+        Motion.fadeIn(findViewById(android.R.id.content), 300);
+        Motion.rise(findViewById(R.id.colReddet), 120);
+        Motion.rise(findViewById(R.id.colKabul), 200);
+        Motion.rise(findViewById(R.id.colSicnorp), 260);
         // Koyu ekran: sistem çubukları arka planla aynı tonda, simgeler açık renk
         getWindow().setStatusBarColor(Color.parseColor("#33303F"));
         getWindow().setNavigationBarColor(Color.parseColor("#141414"));
@@ -91,7 +96,10 @@ public class InCallUiActivity extends Activity {
         findViewById(R.id.colReddet).setVisibility(call);
         findViewById(R.id.colKabul).setVisibility(call);
         findViewById(R.id.colSicnorp).setVisibility(call);
-        findViewById(R.id.tvErteleme).setVisibility(postponed ? View.VISIBLE : View.GONE);
+        View erteleme = findViewById(R.id.tvErteleme);
+        boolean wasHidden = erteleme.getVisibility() != View.VISIBLE;
+        erteleme.setVisibility(postponed ? View.VISIBLE : View.GONE);
+        if (postponed && wasHidden) Motion.fadeIn(erteleme, 350);
         View caller = findViewById(R.id.tvCaller);
         LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) caller.getLayoutParams();
         params.topMargin = Math.round((postponed ? -6 : 8)

@@ -16,6 +16,8 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.text.InputFilter;
 import android.text.InputType;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -37,6 +39,15 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         prefs = getSharedPreferences("sicnorp_prefs", MODE_PRIVATE);
 
+        // Açılış: sayfa belirir, kartlar sırayla yükselir (tema değişince de yumuşak geçer)
+        Motion.fadeIn(findViewById(android.R.id.content), 320);
+        Motion.stagger((ViewGroup) findViewById(R.id.pageContent));
+        for (int id : new int[]{R.id.btnTema, R.id.btnDil, R.id.btnIzinler, R.id.btnErteleme,
+                R.id.opt5, R.id.opt10, R.id.opt15, R.id.optOzel, R.id.btnNasil,
+                R.id.tvSurum, R.id.navHome, R.id.navCalls}) {
+            Motion.pressable(findViewById(id));
+        }
+
         findViewById(R.id.btnDil).setOnClickListener(v -> dilSec());
         findViewById(R.id.btnIzinler).setOnClickListener(v -> izinleriVer());
         findViewById(R.id.btnErteleme).setOnClickListener(v -> toast(
@@ -53,7 +64,7 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btnTema).setOnClickListener(v -> temaDegistir());
         findViewById(R.id.navCalls).setOnClickListener(v -> {
             startActivity(new Intent(this, HistoryActivity.class));
-            overridePendingTransition(0, 0);
+            overridePendingTransition(R.anim.enter_from_right, R.anim.exit_to_left);
         });
 
         yazilariGuncelle();
@@ -122,7 +133,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void yaz(int id, String text) {
-        ((TextView) findViewById(id)).setText(text);
+        TextView tv = findViewById(id);
+        String eski = tv.getText().toString();
+        tv.setText(text);
+        // Dil değişince yazı yumuşakça değişir (ilk yüklemede değil)
+        if (!eski.isEmpty() && !eski.equals(text)) Motion.changed(tv);
     }
 
     private void toast(String text) {
@@ -158,8 +173,10 @@ public class MainActivity extends AppCompatActivity {
 
     private void isaretle(int id, boolean secili) {
         TextView t = findViewById(id);
+        boolean degisti = t.isSelected() != secili;
         t.setSelected(secili);
         t.setTypeface(Typeface.DEFAULT, secili ? Typeface.BOLD : Typeface.NORMAL);
+        if (degisti && secili) Motion.pop(t);
     }
 
     private void sureKaydet(int dakika) {

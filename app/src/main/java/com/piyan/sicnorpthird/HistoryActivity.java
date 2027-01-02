@@ -56,9 +56,11 @@ public class HistoryActivity extends AppCompatActivity {
         ((ListView) findViewById(R.id.lvCalls)).setAdapter(adapter);
         ((ListView) findViewById(R.id.lvCalls)).setOnItemClickListener(
                 (parent, view, position, id) -> details(shown.get(position)));
+        Motion.pressable(findViewById(R.id.navHome));
+        Motion.pressable(findViewById(R.id.navCalls));
         findViewById(R.id.navHome).setOnClickListener(v -> {
             finish();
-            overridePendingTransition(0, 0);
+            overridePendingTransition(R.anim.enter_from_left, R.anim.exit_to_right);
         });
         EditText search = findViewById(R.id.etAra);
         search.setHint(t("Ara", "Search"));
@@ -71,6 +73,12 @@ public class HistoryActivity extends AppCompatActivity {
         set(R.id.navHome, t("Ana sayfa", "Home"));
         set(R.id.navCalls, t("Aramalar", "Calls"));
         set(R.id.tvPending, t("Zamanda yolculukta", "In transit through time"));
+    }
+
+    @Override
+    public void onBackPressed() {
+        super.onBackPressed();
+        overridePendingTransition(R.anim.enter_from_left, R.anim.exit_to_right);
     }
 
     @Override
@@ -139,11 +147,18 @@ public class HistoryActivity extends AppCompatActivity {
 
     private void showPending() {
         List<Callback.Pending> list = Callback.pending(this);
-        findViewById(R.id.pendingBox).setVisibility(list.isEmpty() ? View.GONE : View.VISIBLE);
+        View pendingBox = findViewById(R.id.pendingBox);
+        boolean wasHidden = pendingBox.getVisibility() != View.VISIBLE;
+        pendingBox.setVisibility(list.isEmpty() ? View.GONE : View.VISIBLE);
+        if (!list.isEmpty() && wasHidden) Motion.fadeIn(pendingBox, 300);
         LinearLayout box = findViewById(R.id.pendingList);
         while (box.getChildCount() > list.size()) box.removeViewAt(box.getChildCount() - 1);
         while (box.getChildCount() < list.size()) {
             getLayoutInflater().inflate(R.layout.row_pending, box);
+            View added = box.getChildAt(box.getChildCount() - 1);
+            Motion.pressable(added.findViewById(R.id.pNow));
+            Motion.pressable(added.findViewById(R.id.pCancel));
+            Motion.rise(added, 0);
         }
         for (int i = 0; i < list.size(); i++) {
             Callback.Pending p = list.get(i);
@@ -191,7 +206,12 @@ public class HistoryActivity extends AppCompatActivity {
 
         @Override
         public View getView(int i, View row, ViewGroup parent) {
-            if (row == null) row = getLayoutInflater().inflate(R.layout.row_call, parent, false);
+            if (row == null) {
+                row = getLayoutInflater().inflate(R.layout.row_call, parent, false);
+                // Yeni satırlar sırayla yükselir, dokunulunca hafifçe küçülür
+                Motion.rise(row, Math.min(i, 8) * 35L);
+                Motion.pressable(row.findViewById(R.id.rInfo));
+            }
             Call c = shown.get(i);
             ImageView image = row.findViewById(R.id.rIcon);
             boolean sicnorp = c.action.equals("sicnorp");
